@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -455,6 +457,8 @@ fun EquipmentRegisterScreen(
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val textToolbar = LocalTextToolbar.current
     var query by remember { mutableStateOf("") }
     var addDialogOpen by remember { mutableStateOf(false) }
     var editingRecord by remember { mutableStateOf<EquipmentRecord?>(null) }
@@ -462,6 +466,15 @@ fun EquipmentRegisterScreen(
     var modelEditTarget by remember { mutableStateOf<Pair<EquipmentRecord, Model3DItem>?>(null) }
     var restoreDialogOpen by remember { mutableStateOf(false) }
     var pendingImportRows by remember { mutableStateOf<List<List<String>>?>(null) }
+
+    val anyDialogOpen = addDialogOpen || editingRecord != null || deletingRecord != null ||
+        modelEditTarget != null || restoreDialogOpen || pendingImportRows != null
+    LaunchedEffect(anyDialogOpen) {
+        if (anyDialogOpen) {
+            textToolbar.hide()
+            focusManager.clearFocus(force = true)
+        }
+    }
 
     val csvExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")

@@ -21,7 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.AppSection
 import com.example.ui.components.InterZoneGalleryModal
 import com.example.ui.components.PhotoLightboxOverlay
+import com.example.ui.components.ProvideSafeTextToolbar
 import com.example.ui.components.ZoneDetailModal
 import com.example.ui.screens.*
 import com.example.ui.theme.PtwTheme
@@ -46,7 +49,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             PtwTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    PtwAppRoot()
+                    ProvideSafeTextToolbar {
+                        PtwAppRoot()
+                    }
                 }
             }
         }
@@ -60,6 +65,19 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val focusManager = LocalFocusManager.current
+    val textToolbar = LocalTextToolbar.current
+
+    LaunchedEffect(
+        uiState.currentSection,
+        drawerState.isOpen,
+        uiState.modalZoneId,
+        uiState.modalInterZoneKey,
+        uiState.lightbox != null
+    ) {
+        textToolbar.hide()
+        focusManager.clearFocus(force = true)
+    }
 
     LaunchedEffect(uiState.toastMessage) {
         val msg = uiState.toastMessage
@@ -229,10 +247,12 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
                             onToggleGps = { viewModel.toggleGps() },
                             onToggleCompass = { viewModel.toggleCompass() },
                             onToggleRecord = { viewModel.toggleRecordTrack() },
-                            onToggleFollow = { viewModel.toggleFollowUser() },
+                            onSetFollow = { force -> viewModel.toggleFollowUser(force) },
                             onClearTrack = { viewModel.clearTrack() },
                             onAddCalPoint = { wx, wy, lat, lon -> viewModel.addCalibrationPoint(wx, wy, lat, lon) },
+                            onSetSingleCalPoint = { wx, wy, lat, lon -> viewModel.setSingleCalibrationPoint(wx, wy, lat, lon) },
                             onRemoveCalPoint = { idx -> viewModel.removeCalibrationPoint(idx) },
+                            onResetCalRef = { viewModel.resetCalibrationToReference() },
                             onClearCal = { viewModel.clearCalibration() },
                             onAveragedGps = { viewModel.averagedCalibrationGps() },
                             onRefreshPerms = { viewModel.refreshPermissions() },

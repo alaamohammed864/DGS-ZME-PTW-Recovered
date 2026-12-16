@@ -969,15 +969,6 @@ fun DrawScope.render3DScene(
                     strokePaint.color = stCol
                     nc.drawPath(path, strokePaint)
                 }
-                hitTargetsOut.add(
-                    HitTarget2D(
-                        cx = sumX / f.pts.size,
-                        cy = sumY / f.pts.size,
-                        radius = 48f,
-                        depth = avgZ / f.pts.size + 500f, // lower priority than equipment
-                        zoneId = f.zoneId
-                    )
-                )
             }
         }
     }

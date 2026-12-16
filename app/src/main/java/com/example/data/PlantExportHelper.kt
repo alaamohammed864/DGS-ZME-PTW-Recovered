@@ -76,8 +76,11 @@ object PlantMath {
     }
 
     fun enu(lat: Double, lon: Double, originLat: Double, originLon: Double): Pair<Double, Double> {
-        val dx = (lon - originLon) * cos(originLat * PI / 180.0) * 111320.0
-        val dy = (lat - originLat) * 110540.0
+        val latRad = originLat * PI / 180.0
+        val mPerDegLat = 111132.92 - 559.82 * cos(2.0 * latRad) + 1.175 * cos(4.0 * latRad)
+        val mPerDegLon = 111412.84 * cos(latRad) - 93.5 * cos(3.0 * latRad)
+        val dx = (lon - originLon) * mPerDegLon
+        val dy = (lat - originLat) * mPerDegLat
         return Pair(dx, dy)
     }
 
@@ -86,9 +89,43 @@ object PlantMath {
         return hypot(dx, dy)
     }
 
+    // Verified directly from CAD N/E coordinates on plant_map.png (2.720 px/m * 1660/2490)
+    private const val DEFAULT_WORLD_UNITS_PER_METER = 1.8133
+
+    // Default field reference point: جملون / بناية الاستراحة (Operators Facilities, Zone 1)
+    val DEFAULT_REFERENCE_POINT = CalibrationPoint(
+        wx = 1875.7,
+        wy = 1756.0,
+        lat = 30.4131707,
+        lon = 47.6091658
+    )
+
+    fun isInsidePlantBounds(wx: Double, wy: Double): Boolean {
+        return wx in 1100.0..3300.0 && wy in -100.0..2600.0
+    }
+
+    private fun singlePointTransform(pt: CalibrationPoint): HelmertTransform {
+        return HelmertTransform(
+            p = DEFAULT_WORLD_UNITS_PER_METER,
+            q = 0.0,
+            tx = pt.wx,
+            ty = pt.wy,
+            originLat = pt.lat,
+            originLon = pt.lon,
+            errorMeters = 0.0
+        )
+    }
+
     fun solveCalibration(cal: List<CalibrationPoint>): HelmertTransform? {
-        if (cal.size < 2) return null
+        if (cal.isEmpty()) return null
+        if (cal.size == 1) return singlePointTransform(cal[0])
+
         val origin = cal[0]
+        val maxSpanMeters = cal.maxOf { distanceMeters(origin.lat, origin.lon, it.lat, it.lon) }
+        if (maxSpanMeters < 2.0) {
+            return singlePointTransform(cal.last())
+        }
+
         val m = Array(4) { DoubleArray(5) }
         val rows = mutableListOf<Pair<DoubleArray, Double>>()
         for (c in cal) {
@@ -112,7 +149,7 @@ object PlantMath {
             val tmp = m[i]
             m[i] = m[pv]
             m[pv] = tmp
-            if (abs(m[i][i]) < 1e-6) return null
+            if (abs(m[i][i]) < 1e-6) return singlePointTransform(cal.last())
             for (r in 0 until 4) {
                 if (r != i) {
                     val f = m[r][i] / m[i][i]
@@ -132,7 +169,8 @@ object PlantMath {
             sqErr += (wx - c.wx) * (wx - c.wx) + (wy - c.wy) * (wy - c.wy)
         }
         val scale = hypot(p, q)
-        val errM = if (scale > 1e-9) sqrt(sqErr / cal.size) / scale else 0.0
+        if (scale < 1e-6) return singlePointTransform(cal.last())
+        val errM = sqrt(sqErr / cal.size) / scale
         return HelmertTransform(p, q, tx, ty, origin.lat, origin.lon, errM)
     }
 

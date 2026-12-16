@@ -533,8 +533,8 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
         if (!next) repo.saveTrack(_uiState.value.trackPoints)
     }
 
-    fun toggleFollowUser() {
-        _uiState.update { it.copy(followUser = !it.followUser) }
+    fun toggleFollowUser(forceOn: Boolean? = null) {
+        _uiState.update { it.copy(followUser = forceOn ?: !it.followUser) }
     }
 
     fun clearTrack() {
@@ -545,7 +545,17 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
     private fun onNewFix(rawFix: GpsFix) {
         val prev = _uiState.value.gpsFix
         val now = System.currentTimeMillis()
-        if (prev != null && now - prev.rxTimeMs < 30_000L && badJumpCount < 2) {
+
+        // Ignore degraded coarse spikes (e.g., cell/network 300m fix arriving right after crisp GPS)
+        if (prev != null && now - prev.rxTimeMs < 12_000L && prev.acc <= 25f &&
+            rawFix.acc > max(45f, prev.acc * 2.5f)
+        ) {
+            return
+        }
+
+        // Reject impossible velocity jumps unless upgrading from an imprecise initial fix
+        val upgradingPrecision = prev != null && prev.acc > 45f && rawFix.acc <= 25f
+        if (prev != null && !upgradingPrecision && now - prev.rxTimeMs < 30_000L && badJumpCount < 2) {
             val dt = max(0.5, (rawFix.timeMs - prev.timeMs) / 1000.0)
             val dd = PlantMath.distanceMeters(prev.lat, prev.lon, rawFix.lat, rawFix.lon)
             if (dd / dt > 55.0 && dd > 3.0 * max(rawFix.acc, prev.acc)) {
@@ -559,9 +569,27 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
         recentFixes.add(rawFix)
         recentFixes.removeAll { it.rxTimeMs < now - 25_000L }
 
+        // Smooth minor stationary jitter without lagging real walking/driving motion
+        val smoothedFix = if (prev != null &&
+            now - prev.rxTimeMs <= 5_000L &&
+            prev.acc <= 30f &&
+            rawFix.acc <= 30f
+        ) {
+            val dd = PlantMath.distanceMeters(prev.lat, prev.lon, rawFix.lat, rawFix.lon)
+            if (dd <= max(18.0, rawFix.acc * 1.5)) {
+                val wNew = 1.0 / (rawFix.acc * rawFix.acc).coerceAtLeast(4f)
+                val wPrev = 1.0 / (prev.acc * prev.acc).coerceAtLeast(4f)
+                val alpha = (wNew / (wNew + wPrev * 0.65)).coerceIn(0.35, 1.0)
+                rawFix.copy(
+                    lat = prev.lat + alpha * (rawFix.lat - prev.lat),
+                    lon = prev.lon + alpha * (rawFix.lon - prev.lon)
+                )
+            } else rawFix
+        } else rawFix
+
         val tf = _uiState.value.transform
-        val worldCoords = tf?.let { PlantMath.toWorld(rawFix.lat, rawFix.lon, it) }
-        val enriched = rawFix.copy(wx = worldCoords?.first, wy = worldCoords?.second)
+        val worldCoords = tf?.let { PlantMath.toWorld(smoothedFix.lat, smoothedFix.lon, it) }
+        val enriched = smoothedFix.copy(wx = worldCoords?.first, wy = worldCoords?.second)
 
         if (tf != null && worldCoords != null && now - enriched.timeMs < 20_000L) {
             checkHazardAndZone(enriched, tf)
@@ -591,9 +619,24 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun reprojectFix(fix: GpsFix?, tf: HelmertTransform?): GpsFix? {
+        if (fix == null) return null
+        val wc = tf?.let { PlantMath.toWorld(fix.lat, fix.lon, it) }
+        return fix.copy(wx = wc?.first, wy = wc?.second)
+    }
+
     private fun checkHazardAndZone(fix: GpsFix, tf: HelmertTransform) {
-        val wx = fix.wx?.toFloat() ?: return
-        val wy = fix.wy?.toFloat() ?: return
+        val wxD = fix.wx ?: return
+        val wyD = fix.wy ?: return
+        if (!PlantMath.isInsidePlantBounds(wxD, wyD)) {
+            if (lastHazardKey.isNotEmpty()) {
+                lastHazardKey = ""
+                _uiState.update { it.copy(hazardAlertText = null) }
+            }
+            return
+        }
+        val wx = wxD.toFloat()
+        val wy = wyD.toFloat()
         if (fix.acc > 80f) return
 
         val z = PlantMath.zoneAt(wx, wy, dataset.zonePolygons)
@@ -685,12 +728,38 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
         val next = _uiState.value.calibrationPoints + CalibrationPoint(wx, wy, lat, lon)
         repo.saveCalibration(next)
         val tf = PlantMath.solveCalibration(next)
+        val updatedFix = reprojectFix(_uiState.value.gpsFix, tf)
         _uiState.update {
             it.copy(
                 calibrationPoints = next,
                 transform = tf,
-                geoStatusNote = if (near) "⚠ هذه النقطة قريبة (<15 م) من نقطة سابقة؛ أضف نقطة أبعد (50 م فأكثر) لدقة أفضل." else null
+                gpsFix = updatedFix,
+                geoStatusNote = if (near && next.size >= 2)
+                    "⚠ النقاط متقاربة (<15 م) — تم تطبيق مقياس المخطط. أضف نقطة أبعد (≥50 م) لدقة كاملة."
+                else null
             )
+        }
+        if (tf != null && updatedFix != null) {
+            checkHazardAndZone(updatedFix, tf)
+        }
+    }
+
+    fun setSingleCalibrationPoint(wx: Double, wy: Double, lat: Double, lon: Double) {
+        val next = listOf(CalibrationPoint(wx, wy, lat, lon))
+        repo.saveCalibration(next)
+        val tf = PlantMath.solveCalibration(next)
+        val updatedFix = reprojectFix(_uiState.value.gpsFix, tf)
+        _uiState.update {
+            it.copy(
+                calibrationPoints = next,
+                transform = tf,
+                gpsFix = updatedFix,
+                geoStatusNote = null,
+                toastMessage = "تمت معايرة الخريطة على موقعك الحالي"
+            )
+        }
+        if (tf != null && updatedFix != null) {
+            checkHazardAndZone(updatedFix, tf)
         }
     }
 
@@ -699,12 +768,42 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
             if (index in indices) removeAt(index)
         }
         repo.saveCalibration(next)
-        _uiState.update { it.copy(calibrationPoints = next, transform = PlantMath.solveCalibration(next)) }
+        val tf = PlantMath.solveCalibration(next)
+        val updatedFix = reprojectFix(_uiState.value.gpsFix, tf)
+        _uiState.update { it.copy(calibrationPoints = next, transform = tf, gpsFix = updatedFix) }
+    }
+
+    fun resetCalibrationToReference() {
+        val next = listOf(PlantMath.DEFAULT_REFERENCE_POINT)
+        repo.saveCalibration(next)
+        val tf = PlantMath.solveCalibration(next)
+        val updatedFix = reprojectFix(_uiState.value.gpsFix, tf)
+        _uiState.update {
+            it.copy(
+                calibrationPoints = next,
+                transform = tf,
+                gpsFix = updatedFix,
+                geoStatusNote = null,
+                toastMessage = "تم ضبط المرجع على جملون / بناية الاستراحة"
+            )
+        }
+        if (tf != null && updatedFix != null) {
+            checkHazardAndZone(updatedFix, tf)
+        }
     }
 
     fun clearCalibration() {
         repo.saveCalibration(emptyList())
-        _uiState.update { it.copy(calibrationPoints = emptyList(), transform = null) }
+        val updatedFix = reprojectFix(_uiState.value.gpsFix, null)
+        _uiState.update {
+            it.copy(
+                calibrationPoints = emptyList(),
+                transform = null,
+                gpsFix = updatedFix,
+                hazardAlertText = null,
+                geoStatusNote = null
+            )
+        }
     }
 
     fun updateGeoPrefs(newPrefs: GeoPrefs) {

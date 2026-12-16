@@ -172,8 +172,15 @@ class LocationAndCompassManager(private val context: Context) {
                 startedProviders.add(prov)
 
                 locationManager.getLastKnownLocation(prov)?.let { lk ->
-                    if (bestLastLocation == null || lk.time > bestLastLocation!!.time) {
-                        bestLastLocation = lk
+                    val ageMs = System.currentTimeMillis() - lk.time
+                    if (lk.time > 1_000_000_000_000L && ageMs in 0L..300_000L) {
+                        val cur = bestLastLocation
+                        if (cur == null ||
+                            (lk.accuracy < cur.accuracy * 0.7f && ageMs < 60_000L) ||
+                            (lk.time > cur.time && lk.accuracy <= cur.accuracy * 2f)
+                        ) {
+                            bestLastLocation = lk
+                        }
                     }
                 }
             } catch (se: SecurityException) {

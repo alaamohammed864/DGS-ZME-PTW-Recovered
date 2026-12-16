@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,7 +24,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.TextToolbar
+import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +46,187 @@ import com.example.data.ZoneTypeInfo
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import kotlin.math.PI
 import kotlin.math.roundToInt
+
+private class SafeTextToolbar(private val view: View) : TextToolbar {
+    private var actionMode: ActionMode? = null
+    private var isDetachedOrDisposed: Boolean = false
+    override var status: TextToolbarStatus = TextToolbarStatus.Hidden
+        private set
+
+    private var onCopy: (() -> Unit)? = null
+    private var onPaste: (() -> Unit)? = null
+    private var onCut: (() -> Unit)? = null
+    private var onSelectAll: (() -> Unit)? = null
+    private val menuRect = android.graphics.Rect()
+
+    private val callback = object : ActionMode.Callback2() {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            if (isDetachedOrDisposed || !view.isAttachedToWindow) return false
+            syncMenu(menu)
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+            if (isDetachedOrDisposed || !view.isAttachedToWindow) return false
+            return syncMenu(menu)
+        }
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            when (item.itemId) {
+                MENU_COPY -> onCopy?.invoke()
+                MENU_PASTE -> onPaste?.invoke()
+                MENU_CUT -> onCut?.invoke()
+                MENU_SELECT_ALL -> onSelectAll?.invoke()
+                else -> return false
+            }
+            if (actionMode === mode) {
+                actionMode = null
+                status = TextToolbarStatus.Hidden
+                if (!isDetachedOrDisposed && view.isAttachedToWindow && view.windowToken != null) {
+                    runCatching { mode.finish() }
+                }
+            }
+            return true
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {
+            if (actionMode === mode) {
+                actionMode = null
+                status = TextToolbarStatus.Hidden
+            }
+        }
+
+        override fun onGetContentRect(mode: ActionMode, view: View?, outRect: android.graphics.Rect) {
+            outRect.set(menuRect)
+        }
+    }
+
+    private fun syncMenu(menu: Menu): Boolean {
+        var changed = false
+        changed = syncItem(menu, MENU_COPY, 0, android.R.string.copy, onCopy != null) || changed
+        changed = syncItem(menu, MENU_PASTE, 1, android.R.string.paste, onPaste != null) || changed
+        changed = syncItem(menu, MENU_CUT, 2, android.R.string.cut, onCut != null) || changed
+        changed = syncItem(menu, MENU_SELECT_ALL, 3, android.R.string.selectAll, onSelectAll != null) || changed
+        return changed
+    }
+
+    private fun syncItem(menu: Menu, id: Int, order: Int, titleRes: Int, present: Boolean): Boolean {
+        val existing = menu.findItem(id)
+        return if (present && existing == null) {
+            menu.add(0, id, order, titleRes).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            true
+        } else if (!present && existing != null) {
+            menu.removeItem(id)
+            true
+        } else {
+            false
+        }
+    }
+
+    override fun showMenu(
+        rect: Rect,
+        onCopyRequested: (() -> Unit)?,
+        onPasteRequested: (() -> Unit)?,
+        onCutRequested: (() -> Unit)?,
+        onSelectAllRequested: (() -> Unit)?
+    ) {
+        if (isDetachedOrDisposed || !view.isAttachedToWindow || view.windowToken == null) {
+            hide()
+            return
+        }
+        menuRect.set(
+            rect.left.roundToInt(),
+            rect.top.roundToInt(),
+            rect.right.roundToInt(),
+            rect.bottom.roundToInt()
+        )
+        onCopy = onCopyRequested
+        onPaste = onPasteRequested
+        onCut = onCutRequested
+        onSelectAll = onSelectAllRequested
+
+        val current = actionMode
+        if (current == null) {
+            status = TextToolbarStatus.Shown
+            val started = runCatching {
+                view.startActionMode(callback, ActionMode.TYPE_FLOATING)
+            }.getOrNull()
+            actionMode = started
+            if (started == null) {
+                status = TextToolbarStatus.Hidden
+            }
+        } else {
+            runCatching {
+                current.invalidate()
+                current.invalidateContentRect()
+            }
+        }
+    }
+
+    override fun hide() {
+        status = TextToolbarStatus.Hidden
+        val mode = actionMode
+        actionMode = null
+        if (mode != null && !isDetachedOrDisposed && view.isAttachedToWindow && view.windowToken != null) {
+            runCatching { mode.finish() }
+        }
+    }
+
+    fun markDetached() {
+        isDetachedOrDisposed = true
+        actionMode = null
+        status = TextToolbarStatus.Hidden
+    }
+
+    fun dispose() {
+        hide()
+        isDetachedOrDisposed = true
+        actionMode = null
+        status = TextToolbarStatus.Hidden
+    }
+
+    private companion object {
+        const val MENU_COPY = 0
+        const val MENU_PASTE = 1
+        const val MENU_CUT = 2
+        const val MENU_SELECT_ALL = 3
+    }
+}
+
+@Composable
+fun rememberSafeTextToolbar(): TextToolbar {
+    val view = LocalView.current
+    val toolbar = remember(view) { SafeTextToolbar(view) }
+    DisposableEffect(view, toolbar) {
+        val listener = object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {}
+            override fun onViewDetachedFromWindow(v: View) {
+                toolbar.markDetached()
+            }
+        }
+        view.addOnAttachStateChangeListener(listener)
+        onDispose {
+            view.removeOnAttachStateChangeListener(listener)
+            toolbar.dispose()
+        }
+    }
+    return toolbar
+}
+
+@Composable
+fun ProvideSafeTextToolbar(
+    onToolbarReady: ((TextToolbar, FocusManager) -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    val toolbar = rememberSafeTextToolbar()
+    val focusManager = LocalFocusManager.current
+    SideEffect {
+        onToolbarReady?.invoke(toolbar, focusManager)
+    }
+    CompositionLocalProvider(LocalTextToolbar provides toolbar) {
+        content()
+    }
+}
 
 @Composable
 fun BiText(
@@ -126,6 +318,10 @@ fun SearchBarField(
     modifier: Modifier = Modifier,
     testTag: String = "search_input"
 ) {
+    val textToolbar = LocalTextToolbar.current
+    DisposableEffect(textToolbar) {
+        onDispose { textToolbar.hide() }
+    }
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
@@ -140,7 +336,10 @@ fun SearchBarField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(
-                    onClick = { onQueryChange("") },
+                    onClick = {
+                        textToolbar.hide()
+                        onQueryChange("")
+                    },
                     modifier = Modifier.testTag("${testTag}_clear")
                 ) {
                     Icon(Icons.Default.Close, contentDescription = "مسح البحث / Clear search")
@@ -211,27 +410,48 @@ fun ReasonPromptDialog(
     onConfirm: (String) -> Unit
 ) {
     var reason by remember { mutableStateOf("") }
+    var dialogToolbar by remember { mutableStateOf<TextToolbar?>(null) }
+    var dialogFocusManager by remember { mutableStateOf<FocusManager?>(null) }
+    fun cleanup() {
+        dialogToolbar?.hide()
+        dialogFocusManager?.clearFocus(force = true)
+    }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            cleanup()
+            onDismiss()
+        },
         title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(
-                    value = reason,
-                    onValueChange = { reason = it },
-                    label = { Text("سبب التغيير (إلزامي) / Reason (required)") },
-                    singleLine = false,
-                    maxLines = 3,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("reason_input")
-                )
+            ProvideSafeTextToolbar(
+                onToolbarReady = { tb, fm ->
+                    dialogToolbar = tb
+                    dialogFocusManager = fm
+                }
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(
+                        value = reason,
+                        onValueChange = { reason = it },
+                        label = { Text("سبب التغيير (إلزامي) / Reason (required)") },
+                        singleLine = false,
+                        maxLines = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("reason_input")
+                    )
+                }
             }
         },
         confirmButton = {
             Button(
-                onClick = { if (reason.trim().isNotEmpty()) onConfirm(reason.trim()) },
+                onClick = {
+                    if (reason.trim().isNotEmpty()) {
+                        cleanup()
+                        onConfirm(reason.trim())
+                    }
+                },
                 enabled = reason.trim().isNotEmpty(),
                 modifier = Modifier.testTag("reason_confirm_button")
             ) {
@@ -239,7 +459,10 @@ fun ReasonPromptDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = {
+                cleanup()
+                onDismiss()
+            }) {
                 Text("إلغاء / Cancel")
             }
         }
@@ -260,9 +483,18 @@ fun EditEquipmentDialog(
     var areaIdText by remember { mutableStateOf((initialRecord?.areaId ?: 1).toString()) }
     var reason by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
+    var dialogToolbar by remember { mutableStateOf<TextToolbar?>(null) }
+    var dialogFocusManager by remember { mutableStateOf<FocusManager?>(null) }
+    fun cleanup() {
+        dialogToolbar?.hide()
+        dialogFocusManager?.clearFocus(force = true)
+    }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            cleanup()
+            onDismiss()
+        },
         title = {
             Text(
                 if (initialRecord == null) "إضافة معدة جديدة / Add Equipment"
@@ -271,58 +503,65 @@ fun EditEquipmentDialog(
             )
         },
         text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    value = pos,
-                    onValueChange = { pos = it; errorText = null },
-                    label = { Text("رقم الموضع POS") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("eq_pos_input")
-                )
-                OutlinedTextField(
-                    value = tag,
-                    onValueChange = { tag = it; errorText = null },
-                    label = { Text("الوسم Tag") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("eq_tag_input")
-                )
-                OutlinedTextField(
-                    value = desc,
-                    onValueChange = { desc = it },
-                    label = { Text("الوصف Description") },
-                    maxLines = 2,
-                    modifier = Modifier.fillMaxWidth().testTag("eq_desc_input")
-                )
-                OutlinedTextField(
-                    value = areaIdText,
-                    onValueChange = { areaIdText = it.filter { c -> c.isDigit() }; errorText = null },
-                    label = { Text("رقم المنطقة (1 - ${zones.size}) / Area ID") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("eq_area_input")
-                )
-                val areaName = areaIdText.toIntOrNull()?.let { id -> zones.firstOrNull { it.id == id }?.nameAr }
-                if (areaName != null) {
-                    Text(
-                        text = areaName,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+            ProvideSafeTextToolbar(
+                onToolbarReady = { tb, fm ->
+                    dialogToolbar = tb
+                    dialogFocusManager = fm
                 }
-                OutlinedTextField(
-                    value = reason,
-                    onValueChange = { reason = it; errorText = null },
-                    label = { Text("سبب التعديل (إلزامي) / Reason") },
-                    maxLines = 2,
-                    modifier = Modifier.fillMaxWidth().testTag("eq_reason_input")
-                )
-                if (errorText != null) {
-                    Text(errorText!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedTextField(
+                        value = pos,
+                        onValueChange = { pos = it; errorText = null },
+                        label = { Text("رقم الموضع POS") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("eq_pos_input")
+                    )
+                    OutlinedTextField(
+                        value = tag,
+                        onValueChange = { tag = it; errorText = null },
+                        label = { Text("الوسم Tag") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("eq_tag_input")
+                    )
+                    OutlinedTextField(
+                        value = desc,
+                        onValueChange = { desc = it },
+                        label = { Text("الوصف Description") },
+                        maxLines = 2,
+                        modifier = Modifier.fillMaxWidth().testTag("eq_desc_input")
+                    )
+                    OutlinedTextField(
+                        value = areaIdText,
+                        onValueChange = { areaIdText = it.filter { c -> c.isDigit() }; errorText = null },
+                        label = { Text("رقم المنطقة (1 - ${zones.size}) / Area ID") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("eq_area_input")
+                    )
+                    val areaName = areaIdText.toIntOrNull()?.let { id -> zones.firstOrNull { it.id == id }?.nameAr }
+                    if (areaName != null) {
+                        Text(
+                            text = areaName,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    OutlinedTextField(
+                        value = reason,
+                        onValueChange = { reason = it; errorText = null },
+                        label = { Text("سبب التعديل (إلزامي) / Reason") },
+                        maxLines = 2,
+                        modifier = Modifier.fillMaxWidth().testTag("eq_reason_input")
+                    )
+                    if (errorText != null) {
+                        Text(errorText!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         },
@@ -339,7 +578,10 @@ fun EditEquipmentDialog(
                         a !in 1..zones.size -> errorText = "رقم المنطقة يجب أن يكون بين 1 و ${zones.size}"
                         r.isEmpty() -> errorText = "سبب التعديل إلزامي"
                         isDuplicatePos(p) -> errorText = "رقم POS مكرر في السجل"
-                        else -> onSave(p, t, d, a, r)
+                        else -> {
+                            cleanup()
+                            onSave(p, t, d, a, r)
+                        }
                     }
                 },
                 modifier = Modifier.testTag("eq_save_button")
@@ -348,7 +590,10 @@ fun EditEquipmentDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء / Cancel") }
+            TextButton(onClick = {
+                cleanup()
+                onDismiss()
+            }) { Text("إلغاء / Cancel") }
         }
     )
 }
@@ -365,6 +610,12 @@ fun EditModelDimsDialog(
     var rotText by remember { mutableStateOf(((model.rot * 180.0 / PI).roundToInt()).toString()) }
     var reason by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
+    var dialogToolbar by remember { mutableStateOf<TextToolbar?>(null) }
+    var dialogFocusManager by remember { mutableStateOf<FocusManager?>(null) }
+    fun cleanup() {
+        dialogToolbar?.hide()
+        dialogFocusManager?.clearFocus(force = true)
+    }
 
     val labelA = when (model.type) {
         1, 4, 11 -> "نصف القطر r"
@@ -379,42 +630,52 @@ fun EditModelDimsDialog(
     }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            cleanup()
+            onDismiss()
+        },
         title = { Text("أبعاد المجسم ثلاثي الأبعاد — POS $pos", style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = aText,
-                    onValueChange = { aText = it; errorText = null },
-                    label = { Text(labelA) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = bText,
-                    onValueChange = { bText = it; errorText = null },
-                    label = { Text(labelB) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = rotText,
-                    onValueChange = { rotText = it; errorText = null },
-                    label = { Text("زاوية الدوران (درجة) / Rotation deg") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = reason,
-                    onValueChange = { reason = it; errorText = null },
-                    label = { Text("سبب التعديل (إلزامي) / Reason") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (errorText != null) {
-                    Text(errorText!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            ProvideSafeTextToolbar(
+                onToolbarReady = { tb, fm ->
+                    dialogToolbar = tb
+                    dialogFocusManager = fm
+                }
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = aText,
+                        onValueChange = { aText = it; errorText = null },
+                        label = { Text(labelA) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = bText,
+                        onValueChange = { bText = it; errorText = null },
+                        label = { Text(labelB) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = rotText,
+                        onValueChange = { rotText = it; errorText = null },
+                        label = { Text("زاوية الدوران (درجة) / Rotation deg") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = reason,
+                        onValueChange = { reason = it; errorText = null },
+                        label = { Text("سبب التعديل (إلزامي) / Reason") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (errorText != null) {
+                        Text(errorText!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         },
@@ -429,13 +690,19 @@ fun EditModelDimsDialog(
                         a == null || a <= 0f -> errorText = "قيمة $labelA غير صالحة"
                         b == null || b < 0f -> errorText = "قيمة $labelB غير صالحة"
                         r.isEmpty() -> errorText = "سبب التعديل إلزامي"
-                        else -> onSave(a, b, rot, r)
+                        else -> {
+                            cleanup()
+                            onSave(a, b, rot, r)
+                        }
                     }
                 }
             ) { Text("تحديث / Update") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء / Cancel") }
+            TextButton(onClick = {
+                cleanup()
+                onDismiss()
+            }) { Text("إلغاء / Cancel") }
         }
     )
 }

@@ -419,16 +419,40 @@ class PlantRepository(private val context: Context) {
     }
 
     fun loadCalibration(): List<CalibrationPoint> {
-        val raw = prefs.getString("ptw_cal", null) ?: return emptyList()
-        return try {
-            val arr = JSONArray(raw)
-            List(arr.length()) { i ->
-                val o = arr.getJSONObject(i)
-                CalibrationPoint(o.getDouble("wx"), o.getDouble("wy"), o.getDouble("lat"), o.getDouble("lon"))
+        val raw = prefs.getString("ptw_cal", null)
+        val parsed = if (raw != null) {
+            try {
+                val arr = JSONArray(raw)
+                List(arr.length()) { i ->
+                    val o = arr.getJSONObject(i)
+                    CalibrationPoint(o.getDouble("wx"), o.getDouble("wy"), o.getDouble("lat"), o.getDouble("lon"))
+                }
+            } catch (_: Exception) {
+                emptyList()
             }
-        } catch (_: Exception) {
+        } else {
             emptyList()
         }
+
+        val seeded = prefs.getBoolean("ptw_ref_resthouse_v1", false)
+        val isFarOff = parsed.isNotEmpty() && parsed.all {
+            PlantMath.distanceMeters(
+                PlantMath.DEFAULT_REFERENCE_POINT.lat,
+                PlantMath.DEFAULT_REFERENCE_POINT.lon,
+                it.lat,
+                it.lon
+            ) > 20_000.0
+        }
+        if (parsed.isEmpty() || (!seeded && isFarOff)) {
+            val defaultCal = listOf(PlantMath.DEFAULT_REFERENCE_POINT)
+            saveCalibration(defaultCal)
+            prefs.edit().putBoolean("ptw_ref_resthouse_v1", true).apply()
+            return defaultCal
+        }
+        if (!seeded) {
+            prefs.edit().putBoolean("ptw_ref_resthouse_v1", true).apply()
+        }
+        return parsed
     }
 
     fun saveCalibration(cal: List<CalibrationPoint>) {

@@ -34,6 +34,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -41,6 +42,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntSize
@@ -51,6 +55,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.*
 import com.example.ui.components.CollapsibleInfoCard
+import com.example.ui.components.ProvideSafeTextToolbar
 import com.example.ui.components.SearchBarField
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.viewmodel.PtwUiState
@@ -67,10 +72,12 @@ fun Map2DScreen(
     onToggleGps: () -> Unit,
     onToggleCompass: () -> Unit,
     onToggleRecord: () -> Unit,
-    onToggleFollow: () -> Unit,
+    onSetFollow: (Boolean?) -> Unit,
     onClearTrack: () -> Unit,
     onAddCalPoint: (wx: Double, wy: Double, lat: Double, lon: Double) -> Unit,
+    onSetSingleCalPoint: (wx: Double, wy: Double, lat: Double, lon: Double) -> Unit,
     onRemoveCalPoint: (Int) -> Unit,
+    onResetCalRef: () -> Unit,
     onClearCal: () -> Unit,
     onAveragedGps: () -> Pair<Double, Double>?,
     onRefreshPerms: () -> Unit,
@@ -79,6 +86,8 @@ fun Map2DScreen(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
+    val focusManager = LocalFocusManager.current
+    val textToolbar = LocalTextToolbar.current
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
     var viewX by remember { mutableFloatStateOf(2190f) }
     var viewY by remember { mutableFloatStateOf(1240f) }
@@ -90,6 +99,13 @@ fun Map2DScreen(
     var pendingCalWorld by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var manualCalDialogOpen by remember { mutableStateOf(false) }
     var gpsStatusExpanded by remember { mutableStateOf(false) }
+
+    LaunchedEffect(manualCalDialogOpen) {
+        if (manualCalDialogOpen) {
+            textToolbar.hide()
+            focusManager.clearFocus(force = true)
+        }
+    }
 
     val fitAll: () -> Unit = {
         if (canvasSize.width > 0 && canvasSize.height > 0) {
@@ -127,10 +143,19 @@ fun Map2DScreen(
         }
     }
 
-    // Follow GPS fix
+    // Auto-start GPS once on entering Map screen if permission and location services are already enabled
+    var autoStartAttempted by remember { mutableStateOf(false) }
+    LaunchedEffect(uiState.hasLocationPerm, uiState.isLocationServicesEnabled) {
+        if (!autoStartAttempted && uiState.hasLocationPerm && uiState.isLocationServicesEnabled && !uiState.gpsOn) {
+            autoStartAttempted = true
+            onToggleGps()
+        }
+    }
+
+    // Follow GPS fix (only pan when inside plant bounds)
     LaunchedEffect(uiState.gpsFix, uiState.followUser) {
         val fix = uiState.gpsFix
-        if (uiState.followUser && fix?.wx != null && fix.wy != null) {
+        if (uiState.followUser && fix?.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
             viewX = fix.wx.toFloat()
             viewY = fix.wy.toFloat()
         }
@@ -147,13 +172,23 @@ fun Map2DScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
+    var pendingFollowAfterPerm by remember { mutableStateOf(false) }
     val permLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
         onRefreshPerms()
         val ok = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
             grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (ok) onToggleGps() else onShowMessage("يلزم إذن الموقع لتشغيل GPS")
+        if (ok) {
+            if (!uiState.gpsOn) onToggleGps()
+            if (pendingFollowAfterPerm) {
+                pendingFollowAfterPerm = false
+                onSetFollow(true)
+            }
+        } else {
+            pendingFollowAfterPerm = false
+            onShowMessage("يلزم إذن الموقع لتشغيل GPS")
+        }
     }
 
     val gpxExportLauncher = rememberLauncherForActivityResult(
@@ -215,6 +250,8 @@ fun Map2DScreen(
                                         .fillMaxWidth()
                                         .defaultMinSize(minHeight = 48.dp)
                                         .clickable {
+                                            textToolbar.hide()
+                                            focusManager.clearFocus(force = true)
                                             searchQuery = ""
                                             onSelectZoneAndEq(z.id, -1, false)
                                         }
@@ -232,6 +269,8 @@ fun Map2DScreen(
                                         .fillMaxWidth()
                                         .defaultMinSize(minHeight = 48.dp)
                                         .clickable {
+                                            textToolbar.hide()
+                                            focusManager.clearFocus(force = true)
                                             searchQuery = ""
                                             onSelectZoneAndEq(eq.areaId, eq.index, false)
                                         }
@@ -373,12 +412,34 @@ fun Map2DScreen(
                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = if (pendingCalWorld == null)
-                            "المس نقطة معروفة على الخريطة لربطها بإحداثيات GPS أو إحداثيات يدوية (نقطتان على الأقل)."
+                            "المس موقعك الفعلي على الخريطة ثم اضغط «استخدام GPS الحالي» (نقطة واحدة تكفي بمقياس المخطط، ونقطتان متباعدتان ≥50م لأعلى دقة)."
                         else
                             "تم تحديد نقطة على الخريطة (${pendingCalWorld!!.first.toInt()}, ${pendingCalWorld!!.second.toInt()}). اختر طريقة الإدخال:",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold
                     )
+                    if (pendingCalWorld == null && uiState.gpsFix != null) {
+                        val quickNote = if (uiState.transform == null)
+                            "معايرة سريعة على مركز المحطة (GPS الحالي)"
+                        else
+                            "إعادة ربط مركز المحطة بـ GPS الحالي"
+                        OutlinedButton(
+                            onClick = {
+                                val avg = onAveragedGps() ?: (uiState.gpsFix.lat to uiState.gpsFix.lon)
+                                onSetSingleCalPoint(2190.0, 1240.0, avg.first, avg.second)
+                                viewX = 2190f
+                                viewY = 1240f
+                                calPanelOpen = false
+                            },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("map_quick_cal_center")
+                        ) {
+                            Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(quickNote)
+                        }
+                    }
                     if (pendingCalWorld != null) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
@@ -405,8 +466,13 @@ fun Map2DScreen(
                         }
                     }
                     uiState.transform?.let { tf ->
+                        val calStatusText = if (uiState.calibrationPoints.size <= 1) {
+                            "حالة المعايرة: نشطة ✓ (نقطة واحدة بمقياس المخطط) — أضف نقطة ثانية بعيدة ≥50م لأعلى دقة"
+                        } else {
+                            "حالة المعايرة: نشطة ✓ · خطأ RMS ≈ %.1f م".format(tf.errorMeters)
+                        }
                         Text(
-                            text = "حالة المعايرة: نشطة ✓ · خطأ RMS ≈ %.1f م".format(tf.errorMeters),
+                            text = calStatusText,
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFF15803D)
                         )
@@ -421,6 +487,11 @@ fun Map2DScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             uiState.calibrationPoints.forEachIndexed { idx, cp ->
+                                val isRestRef = PlantMath.distanceMeters(
+                                    cp.lat, cp.lon,
+                                    PlantMath.DEFAULT_REFERENCE_POINT.lat,
+                                    PlantMath.DEFAULT_REFERENCE_POINT.lon
+                                ) < 5.0
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
                                     color = MaterialTheme.colorScheme.surface,
@@ -431,7 +502,8 @@ fun Map2DScreen(
                                         modifier = Modifier.padding(start = 8.dp)
                                     ) {
                                         Text(
-                                            "#${idx + 1} (${"%.5f".format(cp.lat)}, ${"%.5f".format(cp.lon)})",
+                                            if (isRestRef) "الاستراحة #${idx + 1} (${"%.5f".format(cp.lat)}, ${"%.5f".format(cp.lon)})"
+                                            else "#${idx + 1} (${"%.5f".format(cp.lat)}, ${"%.5f".format(cp.lon)})",
                                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily)
                                         )
                                         IconButton(onClick = { onRemoveCalPoint(idx) }) {
@@ -441,9 +513,20 @@ fun Map2DScreen(
                                 }
                             }
                             TextButton(
+                                onClick = onResetCalRef,
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) { Text("مرجع الاستراحة") }
+                            TextButton(
                                 onClick = onClearCal,
                                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                             ) { Text("مسح الكل") }
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = onResetCalRef,
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Text("استعادة نقطة الاستراحة المرجعية (30.41317, 47.60917)")
                         }
                     }
                 }
@@ -611,7 +694,7 @@ fun Map2DScreen(
 
                     // Live GPS position + accuracy halo + heading cone
                     val fix = uiState.gpsFix
-                    if (tf != null && fix?.wx != null && fix.wy != null) {
+                    if (tf != null && fix?.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
                         val sx = w2sX(fix.wx.toFloat()); val sy = w2sY(fix.wy.toFloat())
                         val ppm = hypot(tf.p, tf.q).toFloat()
                         val ar = max(8f * density, fix.acc * ppm * viewScale)
@@ -655,7 +738,44 @@ fun Map2DScreen(
                     Icon(Icons.Default.FitScreen, contentDescription = "عرض كامل الخريطة / Fit all")
                 }
                 FilledTonalIconButton(
-                    onClick = onToggleFollow,
+                    onClick = {
+                        val fix = uiState.gpsFix
+                        if (!uiState.gpsOn) {
+                            if (uiState.hasLocationPerm) {
+                                onToggleGps()
+                                onSetFollow(true)
+                                if (fix?.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
+                                    viewX = fix.wx.toFloat()
+                                    viewY = fix.wy.toFloat()
+                                    viewScale = max(viewScale, 0.75f)
+                                }
+                            } else {
+                                pendingFollowAfterPerm = true
+                                permLauncher.launch(
+                                    arrayOf(
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    )
+                                )
+                            }
+                            return@FilledTonalIconButton
+                        }
+                        if (uiState.transform == null) {
+                            onResetCalRef()
+                            onSetFollow(true)
+                        } else if (fix?.wx != null && fix.wy != null && !PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
+                            calPanelOpen = true
+                            onShowMessage("موقع GPS الحالي خارج حدود المخطط — أعد المعايرة لموقعك الحالي")
+                        } else {
+                            val nextFollow = !uiState.followUser
+                            onSetFollow(nextFollow)
+                            if (nextFollow && fix?.wx != null && fix.wy != null) {
+                                viewX = fix.wx.toFloat()
+                                viewY = fix.wy.toFloat()
+                                viewScale = max(viewScale, 0.75f)
+                            }
+                        }
+                    },
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = if (uiState.followUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                     )
@@ -678,14 +798,49 @@ fun Map2DScreen(
                     Text("بانتظار قراءة GPS...", style = MaterialTheme.typography.bodySmall)
                 } else {
                     Text(
-                        text = "%.6f, %.6f  (±%.0f م)".format(fix.lat, fix.lon, fix.acc),
+                        text = "%.7f, %.7f  (±%.0f م · %s)".format(fix.lat, fix.lon, fix.acc, fix.provider),
                         style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMonoFontFamily)
                     )
-                    val zName = if (fix.wx != null && fix.wy != null) {
-                        val zid = PlantMath.zoneAt(fix.wx.toFloat(), fix.wy.toFloat(), dataset.zonePolygons)
-                        if (zid > 0) "المنطقة $zid — ${dataset.zones.getOrNull(zid - 1)?.nameAr ?: ""}" else "خارج المناطق المرقمة"
-                    } else "الخريطة غير معايرة"
+                    val inBounds = fix.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)
+                    val distRefM = PlantMath.distanceMeters(
+                        fix.lat, fix.lon,
+                        PlantMath.DEFAULT_REFERENCE_POINT.lat,
+                        PlantMath.DEFAULT_REFERENCE_POINT.lon
+                    )
+                    val zName = when {
+                        fix.wx == null || fix.wy == null -> "الخريطة غير معايرة — يلزم ربط نقطة واحدة على الأقل"
+                        !inBounds -> "خارج حدود المخطط (بعيد عن نقطة المعايرة بـ %.0f م)".format(distRefM)
+                        distRefM <= 35.0 -> "قرب جملون / بناية الاستراحة — المنطقة 1 (%.0f م)".format(distRefM)
+                        else -> {
+                            val zid = PlantMath.zoneAt(fix.wx.toFloat(), fix.wy.toFloat(), dataset.zonePolygons)
+                            if (zid > 0) "المنطقة $zid — ${dataset.zones.getOrNull(zid - 1)?.nameAr ?: ""}"
+                            else "داخل حدود المحطة (خارج المناطق المرقمة)"
+                        }
+                    }
                     Text("الموقع: $zName", style = MaterialTheme.typography.bodySmall)
+                    if (fix.wx == null || fix.wy == null || !inBounds) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(top = 6.dp)
+                        ) {
+                            Button(
+                                onClick = { calPanelOpen = true },
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("gps_card_open_cal")
+                            ) {
+                                Text(if (fix.wx == null) "تحديد نقطتي على الخريطة" else "إعادة المعايرة")
+                            }
+                            OutlinedButton(
+                                onClick = onResetCalRef,
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("gps_card_quick_cal")
+                            ) {
+                                Text("معايرة بمرجع الاستراحة")
+                            }
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
                         OutlinedButton(
                             onClick = {
@@ -835,23 +990,40 @@ private fun ManualCalPointDialog(
         return sb.toString()
     }
 
+    var dialogToolbar by remember { mutableStateOf<TextToolbar?>(null) }
+    var dialogFocusManager by remember { mutableStateOf<FocusManager?>(null) }
+    fun cleanup() {
+        dialogToolbar?.hide()
+        dialogFocusManager?.clearFocus(force = true)
+    }
+
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            cleanup()
+            onDismiss()
+        },
         title = { Text("إدخال إحداثيات المعايرة", style = MaterialTheme.typography.titleMedium) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "أدخل خط العرض وخط الطول مفصولين بفاصلة أو مسافة (مثال: 25.123456, 55.123456)",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it; err = null },
-                    label = { Text("Lat, Lon") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (err != null) Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            ProvideSafeTextToolbar(
+                onToolbarReady = { tb, fm ->
+                    dialogToolbar = tb
+                    dialogFocusManager = fm
+                }
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "أدخل خط العرض وخط الطول مفصولين بفاصلة أو مسافة (مثال: 25.123456, 55.123456)",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = { input = it; err = null },
+                        label = { Text("Lat, Lon") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (err != null) Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
             }
         },
         confirmButton = {
@@ -863,12 +1035,16 @@ private fun ManualCalPointDialog(
                 if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
                     err = "صيغة غير صحيحة — أدخل رقمين: خط العرض ثم خط الطول"
                 } else {
+                    cleanup()
                     onSave(lat, lon)
                 }
             }) { Text("إضافة / Add") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء") }
+            TextButton(onClick = {
+                cleanup()
+                onDismiss()
+            }) { Text("إلغاء") }
         }
     )
 }

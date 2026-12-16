@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>DGS ZME PTW — دليل تصاريح العمل وخريطة المحطة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-card">
+        <div class="spinner"></div>
+        <h1>DGS ZME PTW</h1>
+        <p>جاري تحميل بيانات المحطة والصور والخرائط...</p>
+      </div>
+    </div>
+
+    <!-- Navigation Drawer Backdrop (mobile/tablet) -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+
+    <!-- Side Navigation Drawer -->
+    <aside id="nav-drawer" class="nav-drawer" aria-label="القائمة الرئيسية">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-brand">DGS ZME PTW</div>
+          <div class="drawer-sub">الدليل الميداني وتصاريح العمل</div>
+        </div>
+        <button id="drawer-close-btn" class="icon-btn" type="button" aria-label="إغلاق القائمة">✕</button>
+      </div>
+      <nav id="drawer-nav" class="drawer-nav"></nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <button id="menu-open-btn" class="icon-btn" type="button" aria-label="فتح القائمة">☰</button>
+        <div class="topbar-title">
+          <div id="topbar-title-ar" class="title-ar">المجسم ثلاثي الأبعاد</div>
+          <div id="topbar-title-en" class="title-en">DGS ZME PTW · 3D Plant Model</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="quick-3d-btn" class="quick-btn active" type="button" title="المجسم ثلاثي الأبعاد">3D</button>
+          <button id="quick-map-btn" class="quick-btn" type="button" title="الخريطة والموقع GPS">🗺️ خريطة</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content"></main>
+    </div>
+
+    <!-- Zone / Inter-Zone Details Modal -->
+    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div id="detail-modal-card" class="modal-card"></div>
+    </div>
+
+    <!-- Form / Prompt Dialog -->
+    <div id="form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div id="form-modal-card" class="form-modal-card"></div>
+    </div>
+
+    <!-- Full-screen Photo Lightbox -->
+    <div id="lightbox-overlay" class="lightbox-overlay hidden" role="dialog" aria-modal="true">
+      <div class="lightbox-topbar">
+        <div class="lightbox-meta">
+          <div id="lb-title" class="lb-title"></div>
+          <div id="lb-sub" class="lb-sub mono"></div>
+        </div>
+        <div class="lightbox-top-actions">
+          <button id="lb-zoom-reset" class="icon-btn light hidden" type="button" title="إعادة ضبط التكبير">⤢</button>
+          <button id="lb-close" class="icon-btn light" type="button" aria-label="إغلاق">✕</button>
+        </div>
+      </div>
+      <div id="lb-stage" class="lightbox-stage">
+        <img id="lb-img" alt="صورة ميدانية" draggable="false" />
+        <button id="lb-prev" class="lb-nav lb-prev" type="button" aria-label="السابق">‹</button>
+        <button id="lb-next" class="lb-nav lb-next" type="button" aria-label="التالي">›</button>
+      </div>
+      <div id="lb-caption" class="lightbox-caption"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="toast-box hidden" role="status"></div>
+  </div>
+
+  <script src="js/math.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/map2d.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
