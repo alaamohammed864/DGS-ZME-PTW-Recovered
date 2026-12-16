@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DGS ZME PTW</string>
+    <string name="app_header_title">دليل مناطق تصاريح العمل (PTW) – محطة DGS ZME</string>
+    <string name="app_header_subtitle">29 منطقة · نموذج المحطة ثلاثي الأبعاد / 29 Areas · 3D Plant Model</string>
+    <string name="menu_open">فتح القائمة / Open menu</string>
+    <string name="menu_close">إغلاق القائمة / Close menu</string>
+    <string name="drawer_title">الأقسام والأدوات / Sections &amp; Tools</string>
+</resources>

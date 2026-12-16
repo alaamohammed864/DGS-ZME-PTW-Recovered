@@ -1,8 +1,0 @@
-{
-	"appId": "com.dgszme.ptw",
-	"appName": "DGS ZME PTW",
-	"webDir": "www",
-	"ios": {
-		"contentInset": "automatic"
-	}
-}

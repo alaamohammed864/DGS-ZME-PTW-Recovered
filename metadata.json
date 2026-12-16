@@ -1,0 +1,8 @@
+{
+  "name": "DGS ZME PTW",
+  "description": "دليل مناطق تصاريح العمل والمعدات لمحطة DGS ZME | Permit-to-Work area guide, 3D schematic plant model, GPS calibrated map, equipment register, audit, and safety tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
