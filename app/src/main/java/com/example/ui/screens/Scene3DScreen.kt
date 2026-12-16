@@ -44,6 +44,7 @@ fun Scene3DScreen(
     selectedEqIndex: Int?,
     onPickZoneOrEq: (zoneId: Int?, eqIndex: Int?, openModal: Boolean) -> Unit,
     onOpenInterZone: (String) -> Unit,
+    onOpenPhoto: (albumId: String, index: Int) -> Unit,
     onFocusMap: (zoneId: Int, eqIndex: Int) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
@@ -457,6 +458,13 @@ fun Scene3DScreen(
 
         // Selected Zone / Equipment Bottom Action Strip
         if (selZone != null) {
+            val directPhotos = dataset.zonePhotos[selZone.id].orEmpty()
+            val relatedGal = remember(dataset, selZone.id) { dataset.relatedInterGalleries(selZone.id).firstOrNull() }
+            val photoAlbum = when {
+                directPhotos.isNotEmpty() -> selZone.id.toString() to directPhotos.size
+                relatedGal != null && relatedGal.photos.isNotEmpty() -> relatedGal.key to relatedGal.photos.size
+                else -> null
+            }
             Surface(
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -467,7 +475,7 @@ fun Scene3DScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -482,15 +490,30 @@ fun Scene3DScreen(
                             maxLines = 1
                         )
                     }
+                    if (photoAlbum != null) {
+                        OutlinedButton(
+                            onClick = { onOpenPhoto(photoAlbum.first, 0) },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("m3_zone_photos_btn"),
+                            contentPadding = PaddingValues(horizontal = 10.dp)
+                        ) {
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("${photoAlbum.second}")
+                        }
+                    }
                     OutlinedButton(
                         onClick = { onFocusMap(selZone.id, selEq?.index ?: -1) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp)
                     ) {
                         Text("خريطة")
                     }
                     Button(
                         onClick = { onPickZoneOrEq(selZone.id, selEq?.index, true) },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp)
                     ) {
                         Text("التفاصيل")
                     }

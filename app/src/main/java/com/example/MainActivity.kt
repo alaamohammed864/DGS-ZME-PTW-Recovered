@@ -85,6 +85,7 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = uiState.currentSection != AppSection.MODEL_3D && uiState.currentSection != AppSection.MAP_GPS,
@@ -212,6 +213,7 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
                             selectedEqIndex = uiState.selectedEquipmentIndex,
                             onPickZoneOrEq = { z, eq, modal -> viewModel.selectZoneIn3D(z, eq, modal) },
                             onOpenInterZone = { k -> viewModel.openInterZoneModal(k) },
+                            onOpenPhoto = { albumId, idx -> viewModel.openLightbox(albumId, idx) },
                             onFocusMap = { z, eq -> viewModel.focusMapZone(z, eq, openModal = false) },
                             onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                         )
@@ -223,6 +225,7 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
                                 viewModel.focusMapZone(z, eq, modal)
                             },
                             onOpenZoneModal = { z -> viewModel.openZoneModal(z) },
+                            onOpenPhoto = { albumId, idx -> viewModel.openLightbox(albumId, idx) },
                             onToggleGps = { viewModel.toggleGps() },
                             onToggleCompass = { viewModel.toggleCompass() },
                             onToggleRecord = { viewModel.toggleRecordTrack() },
@@ -249,13 +252,15 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
                             equipmentRows = uiState.equipmentRows,
                             englishOf = { viewModel.englishOf(it) },
                             onOpenZone = { z -> viewModel.openZoneModal(z) },
-                            onOpenInterZone = { k -> viewModel.openInterZoneModal(k) }
+                            onOpenInterZone = { k -> viewModel.openInterZoneModal(k) },
+                            onOpenPhoto = { albumId, idx -> viewModel.openLightbox(albumId, idx) }
                         )
                         AppSection.EQUIPMENT -> EquipmentSearchScreen(
                             dataset = ds,
                             equipmentRows = uiState.equipmentRows,
                             onJumpMap = { z, eq -> viewModel.focusMapZone(z, eq, openModal = false) },
-                            onOpenZone = { z, eq -> viewModel.openZoneModal(z, eq) }
+                            onOpenZone = { z, eq -> viewModel.openZoneModal(z, eq) },
+                            onOpenPhoto = { albumId, idx -> viewModel.openLightbox(albumId, idx) }
                         )
                         AppSection.REGISTER -> EquipmentRegisterScreen(
                             dataset = ds,
@@ -293,48 +298,6 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
                             onRestart = { viewModel.startNewQuiz() }
                         )
                     }
-
-                    // Zone Details Modal
-                    uiState.modalZoneId?.let { zid ->
-                        ZoneDetailModal(
-                            zoneId = zid,
-                            selectedEqIndex = uiState.modalSelectedEqIndex,
-                            dataset = ds,
-                            equipmentRows = uiState.equipmentRows,
-                            englishOf = { viewModel.englishOf(it) },
-                            onDismiss = { viewModel.closeModals() },
-                            onOpenPhoto = { albumId, idx -> viewModel.openLightbox(albumId, idx) },
-                            onFocusMap = { z, eq ->
-                                viewModel.closeModals()
-                                viewModel.focusMapZone(z, eq, openModal = false)
-                            },
-                            onFocus3D = { z, eq ->
-                                viewModel.closeModals()
-                                viewModel.selectZoneIn3D(z, eq, openModal = false)
-                                viewModel.navigateTo(AppSection.MODEL_3D)
-                            }
-                        )
-                    }
-
-                    // Inter-Zone Gallery Modal
-                    uiState.modalInterZoneKey?.let { key ->
-                        ds.interZoneGalleries[key]?.let { gal ->
-                            InterZoneGalleryModal(
-                                gallery = gal,
-                                onDismiss = { viewModel.closeModals() },
-                                onOpenPhoto = { idx -> viewModel.openLightbox(key, idx) }
-                            )
-                        }
-                    }
-
-                    // Full-screen Photo Lightbox
-                    uiState.lightbox?.let { lb ->
-                        PhotoLightboxOverlay(
-                            lightbox = lb,
-                            onIndexChange = { viewModel.setLightboxIndex(it) },
-                            onDismiss = { viewModel.closeLightbox() }
-                        )
-                    }
                 }
 
                 // Startup loading overlay
@@ -369,6 +332,52 @@ fun PtwAppRoot(viewModel: PtwViewModel = viewModel()) {
                 }
             }
         }
+    }
+
+    if (uiState.isReady) {
+        val ds = viewModel.dataset
+        // Zone Details Modal
+        uiState.modalZoneId?.let { zid ->
+            ZoneDetailModal(
+                zoneId = zid,
+                selectedEqIndex = uiState.modalSelectedEqIndex,
+                dataset = ds,
+                equipmentRows = uiState.equipmentRows,
+                englishOf = { viewModel.englishOf(it) },
+                onDismiss = { viewModel.closeModals() },
+                onOpenPhoto = { albumId, idx -> viewModel.openLightbox(albumId, idx) },
+                onFocusMap = { z, eq ->
+                    viewModel.closeModals()
+                    viewModel.focusMapZone(z, eq, openModal = false)
+                },
+                onFocus3D = { z, eq ->
+                    viewModel.closeModals()
+                    viewModel.selectZoneIn3D(z, eq, openModal = false)
+                    viewModel.navigateTo(AppSection.MODEL_3D)
+                }
+            )
+        }
+
+        // Inter-Zone Gallery Modal
+        uiState.modalInterZoneKey?.let { key ->
+            ds.interZoneGalleries[key]?.let { gal ->
+                InterZoneGalleryModal(
+                    gallery = gal,
+                    onDismiss = { viewModel.closeModals() },
+                    onOpenPhoto = { idx -> viewModel.openLightbox(key, idx) }
+                )
+            }
+        }
+
+        // Full-screen Photo Lightbox
+        uiState.lightbox?.let { lb ->
+            PhotoLightboxOverlay(
+                lightbox = lb,
+                onIndexChange = { viewModel.setLightboxIndex(it) },
+                onDismiss = { viewModel.closeLightbox() }
+            )
+        }
+    }
     }
 }
 

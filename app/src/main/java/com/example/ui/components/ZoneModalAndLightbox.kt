@@ -6,7 +6,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -19,11 +24,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.ZoomOutMap
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,13 +45,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.example.data.*
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.viewmodel.LightboxState
+import kotlin.math.abs
 
 @Composable
 fun ZoneDetailModal(
@@ -61,6 +65,7 @@ fun ZoneDetailModal(
     val zone = dataset.zones.firstOrNull { it.id == zoneId } ?: return
     val typeInfo = dataset.types[zone.type]
     val photos = dataset.zonePhotos[zoneId].orEmpty()
+    val relatedGalleries = remember(dataset, zoneId) { dataset.relatedInterGalleries(zoneId) }
     val survey = dataset.zoneSurvey[zoneId].orEmpty()
     val desc = dataset.zoneDesc[zoneId]
     val eqs = remember(equipmentRows, zoneId) {
@@ -71,16 +76,30 @@ fun ZoneDetailModal(
     val hazardNote = dataset.hazards[zoneId]
     val context = LocalContext.current
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.56f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss
+            )
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 10.dp, vertical = 14.dp)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 10.dp, vertical = 20.dp),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {}
+                ),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
+            tonalElevation = 4.dp
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Header
@@ -212,6 +231,173 @@ fun ZoneDetailModal(
                         }
                     }
 
+                    // Zone Photos Grid (placed prominently before long text sections)
+                    item {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        text = "صور المنطقة الميدانية (${photos.size})",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    if (photos.isNotEmpty()) {
+                                        TextButton(
+                                            onClick = { onOpenPhoto(zoneId.toString(), 0) },
+                                            modifier = Modifier
+                                                .defaultMinSize(minHeight = 48.dp)
+                                                .testTag("zone_open_all_photos_$zoneId")
+                                        ) {
+                                            Text("عرض الكل")
+                                        }
+                                    }
+                                }
+                                if (photos.isEmpty()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                            .padding(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Info,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = "لا توجد صور ميدانية مخصصة لهذه المنطقة في المسح الميداني (المناطق غير المصورة: 2، 15، 25، 28، 29).",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                } else {
+                                    val rows = photos.chunked(3)
+                                    rows.forEachIndexed { rIdx, chunk ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            chunk.forEachIndexed { cIdx, photo ->
+                                                val pIdx = rIdx * 3 + cIdx
+                                                Box(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .aspectRatio(1.25f)
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                                        .clickable { onOpenPhoto(zoneId.toString(), pIdx) }
+                                                        .testTag("zone_photo_${zoneId}_$pIdx")
+                                                ) {
+                                                    AssetPhotoImage(
+                                                        assetPath = "photos/thumb/${photo.file}.webp",
+                                                        contentDescription = photo.captionAr.ifEmpty { "صورة ${pIdx + 1}" },
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier.fillMaxSize()
+                                                    )
+                                                    Surface(
+                                                        color = Color.Black.copy(alpha = 0.62f),
+                                                        shape = RoundedCornerShape(bottomEnd = 6.dp),
+                                                        modifier = Modifier.align(Alignment.TopStart)
+                                                    ) {
+                                                        Text(
+                                                            text = "${pIdx + 1}",
+                                                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                                            color = Color.White,
+                                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            repeat(3 - chunk.size) {
+                                                Spacer(modifier = Modifier.weight(1f))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Related Inter-Zone Galleries linked to this zone
+                    if (relatedGalleries.isNotEmpty()) {
+                        item {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    relatedGalleries.forEach { gal ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = "صور الترابط المشتركة: ${gal.titleAr}",
+                                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                                )
+                                                Text(
+                                                    text = "${gal.relationAr} (${gal.photos.size} صور)",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                            TextButton(
+                                                onClick = { onOpenPhoto(gal.key, 0) },
+                                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                            ) {
+                                                Text("فتح")
+                                            }
+                                        }
+                                        val previewPhotos = gal.photos.take(3)
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            previewPhotos.forEachIndexed { idx, p ->
+                                                Box(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .aspectRatio(1.33f)
+                                                        .clip(RoundedCornerShape(8.dp))
+                                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                                        .clickable { onOpenPhoto(gal.key, idx) }
+                                                ) {
+                                                    AssetPhotoImage(
+                                                        assetPath = "photos/thumb/${p.file}.webp",
+                                                        contentDescription = p.captionAr.ifEmpty { gal.titleAr },
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier.fillMaxSize()
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // Area 1 ordered building survey
                     if (survey.isNotEmpty()) {
                         item {
@@ -231,71 +417,6 @@ fun ZoneDetailModal(
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                         BiText(ar = s, en = englishOf(s), modifier = Modifier.weight(1f))
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Zone Photos Grid
-                    if (photos.isNotEmpty()) {
-                        item {
-                            Card(
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                        Text(
-                                            text = "صور المنطقة الميدانية (${photos.size})",
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                                        )
-                                    }
-                                    val rows = photos.chunked(3)
-                                    rows.forEachIndexed { rIdx, chunk ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            chunk.forEachIndexed { cIdx, photo ->
-                                                val pIdx = rIdx * 3 + cIdx
-                                                Box(
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .aspectRatio(1.25f)
-                                                        .clip(RoundedCornerShape(8.dp))
-                                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-                                                        .clickable { onOpenPhoto(zoneId.toString(), pIdx) }
-                                                        .testTag("zone_photo_${zoneId}_$pIdx")
-                                                ) {
-                                                    AsyncImage(
-                                                        model = ImageRequest.Builder(context)
-                                                            .data("file:///android_asset/photos/thumb/${photo.file}.webp")
-                                                            .crossfade(true)
-                                                            .build(),
-                                                        contentDescription = photo.captionAr.ifEmpty { "صورة $pIdx" },
-                                                        contentScale = ContentScale.Crop,
-                                                        modifier = Modifier.fillMaxSize()
-                                                    )
-                                                    Surface(
-                                                        color = Color.Black.copy(alpha = 0.55f),
-                                                        shape = RoundedCornerShape(topEnd = 6.dp),
-                                                        modifier = Modifier.align(Alignment.BottomStart)
-                                                    ) {
-                                                        Text(
-                                                            text = "${pIdx + 1}",
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = Color.White,
-                                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                            repeat(3 - chunk.size) {
-                                                Spacer(modifier = Modifier.weight(1f))
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -498,17 +619,30 @@ fun InterZoneGalleryModal(
     onDismiss: () -> Unit,
     onOpenPhoto: (index: Int) -> Unit
 ) {
-    val context = LocalContext.current
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.56f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss
+            )
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp, vertical = 18.dp)
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 24.dp),
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {}
+                ),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
+            tonalElevation = 4.dp
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
@@ -542,12 +676,9 @@ fun InterZoneGalleryModal(
                                 .clickable { onOpenPhoto(idx) }
                         ) {
                             Column {
-                                AsyncImage(
-                                    model = ImageRequest.Builder(context)
-                                        .data("file:///android_asset/photos/thumb/${photo.file}.webp")
-                                        .crossfade(true)
-                                        .build(),
-                                    contentDescription = photo.captionAr,
+                                AssetPhotoImage(
+                                    assetPath = "photos/thumb/${photo.file}.webp",
+                                    contentDescription = photo.captionAr.ifEmpty { gallery.titleAr },
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -577,127 +708,170 @@ fun PhotoLightboxOverlay(
     onIndexChange: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val context = LocalContext.current
     val current = lightbox.photos.getOrNull(lightbox.index) ?: return
     var scale by remember(lightbox.index) { mutableFloatStateOf(1f) }
     var offsetX by remember(lightbox.index) { mutableFloatStateOf(0f) }
     var offsetY by remember(lightbox.index) { mutableFloatStateOf(0f) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.95f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {}
+            )
     ) {
-        Box(
+        AssetPhotoImage(
+            assetPath = "photos/full/${current.file}.webp",
+            contentDescription = current.captionAr.ifEmpty { "صورة كاملة" },
+            contentScale = ContentScale.Fit,
+            placeholderColor = Color.Transparent,
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.94f))
-        ) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data("file:///android_asset/photos/full/${current.file}.webp")
-                    .crossfade(true)
-                    .build(),
-                contentDescription = current.captionAr.ifEmpty { "صورة كاملة" },
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(lightbox.index) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            val newScale = (scale * zoom).coerceIn(1f, 5f)
-                            scale = newScale
-                            if (newScale > 1f) {
-                                offsetX += pan.x
-                                offsetY += pan.y
-                            } else {
+                .pointerInput(lightbox.index, lightbox.photos.size) {
+                    detectTapGestures(
+                        onDoubleTap = {
+                            if (scale > 1.1f) {
+                                scale = 1f
                                 offsetX = 0f
                                 offsetY = 0f
+                            } else {
+                                scale = 2.5f
                             }
                         }
-                    }
-                    .graphicsLayer(
-                        scaleX = scale,
-                        scaleY = scale,
-                        translationX = offsetX,
-                        translationY = offsetY
                     )
-            )
+                }
+                .pointerInput(lightbox.index, lightbox.photos.size) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var swipeDx = 0f
+                        var didPinch = false
+                        do {
+                            val event = awaitPointerEvent()
+                            val zoomChange = event.calculateZoom()
+                            val panChange = event.calculatePan()
+                            if (event.changes.size > 1 || abs(zoomChange - 1f) > 0.01f) {
+                                didPinch = true
+                                val newScale = (scale * zoomChange).coerceIn(1f, 5f)
+                                scale = newScale
+                                if (newScale > 1f) {
+                                    offsetX += panChange.x
+                                    offsetY += panChange.y
+                                } else {
+                                    offsetX = 0f
+                                    offsetY = 0f
+                                }
+                            } else if (scale > 1.05f) {
+                                offsetX += panChange.x
+                                offsetY += panChange.y
+                            } else {
+                                swipeDx += panChange.x
+                            }
+                            event.changes.forEach { if (it.pressed) it.consume() }
+                        } while (event.changes.any { it.pressed })
 
-            // Top Bar
-            Row(
+                        if (!didPinch && scale <= 1.05f && lightbox.photos.size > 1) {
+                            if (swipeDx > 90f) onIndexChange(lightbox.index - 1)
+                            else if (swipeDx < -90f) onIndexChange(lightbox.index + 1)
+                        }
+                    }
+                }
+                .graphicsLayer(
+                    scaleX = scale,
+                    scaleY = scale,
+                    translationX = offsetX,
+                    translationY = offsetY
+                )
+        )
+
+        // Top Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.Black.copy(alpha = 0.62f))
+                .statusBarsPadding()
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .align(Alignment.TopCenter),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = lightbox.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "${lightbox.index + 1} / ${lightbox.photos.size}  •  ${current.file}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                    color = Color.White.copy(alpha = 0.78f)
+                )
+            }
+            if (scale > 1.05f) {
+                IconButton(
+                    onClick = {
+                        scale = 1f
+                        offsetX = 0f
+                        offsetY = 0f
+                    }
+                ) {
+                    Icon(Icons.Default.ZoomOutMap, contentDescription = "إعادة ضبط التكبير / Reset zoom", tint = Color.White)
+                }
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("lightbox_close")
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "إغلاق العارض / Close lightbox", tint = Color.White)
+            }
+        }
+
+        // Prev / Next controls
+        if (lightbox.photos.size > 1) {
+            IconButton(
+                onClick = { onIndexChange(lightbox.index - 1) },
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 6.dp)
+                    .background(Color.Black.copy(alpha = 0.52f), CircleShape)
+                    .testTag("lightbox_prev")
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "الصورة السابقة / Previous", tint = Color.White)
+            }
+            IconButton(
+                onClick = { onIndexChange(lightbox.index + 1) },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 6.dp)
+                    .background(Color.Black.copy(alpha = 0.52f), CircleShape)
+                    .testTag("lightbox_next")
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "الصورة التالية / Next", tint = Color.White)
+            }
+        }
+
+        // Bottom Caption
+        if (current.captionAr.isNotEmpty() || current.captionEn.isNotEmpty()) {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .align(Alignment.TopCenter),
-                verticalAlignment = Alignment.CenterVertically
+                    .background(Color.Black.copy(alpha = 0.74f))
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .align(Alignment.BottomCenter)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                if (current.captionAr.isNotEmpty()) {
+                    Text(current.captionAr, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                }
+                if (current.captionEn.isNotEmpty()) {
                     Text(
-                        text = lightbox.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = "${lightbox.index + 1} / ${lightbox.photos.size}  •  ${current.file}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                        current.captionEn,
+                        style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.78f)
                     )
-                }
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.testTag("lightbox_close")
-                ) {
-                    Icon(Icons.Default.Close, contentDescription = "إغلاق العارض / Close lightbox", tint = Color.White)
-                }
-            }
-
-            // Prev / Next controls
-            if (lightbox.photos.size > 1) {
-                IconButton(
-                    onClick = { onIndexChange(lightbox.index - 1) },
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 6.dp)
-                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                        .testTag("lightbox_prev")
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "الصورة السابقة / Previous", tint = Color.White)
-                }
-                IconButton(
-                    onClick = { onIndexChange(lightbox.index + 1) },
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 6.dp)
-                        .background(Color.Black.copy(alpha = 0.5f), CircleShape)
-                        .testTag("lightbox_next")
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "الصورة التالية / Next", tint = Color.White)
-                }
-            }
-
-            // Bottom Caption
-            if (current.captionAr.isNotEmpty() || current.captionEn.isNotEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.72f))
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                        .align(Alignment.BottomCenter)
-                ) {
-                    if (current.captionAr.isNotEmpty()) {
-                        Text(current.captionAr, style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                    }
-                    if (current.captionEn.isNotEmpty()) {
-                        Text(
-                            current.captionEn,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.78f)
-                        )
-                    }
                 }
             }
         }

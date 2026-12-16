@@ -223,7 +223,7 @@ class PtwViewModel(app: Application) : AndroidViewModel(app) {
             ?: return
         if (photos.isEmpty()) return
         val title = albumId.toIntOrNull()?.let { zid ->
-            val zName = dataset.zones.getOrNull(zid - 1)?.nameAr ?: ""
+            val zName = dataset.zones.firstOrNull { it.id == zid }?.nameAr ?: ""
             "المنطقة $zid — $zName"
         } ?: dataset.interZoneGalleries[albumId]?.titleAr ?: ""
         _uiState.update {

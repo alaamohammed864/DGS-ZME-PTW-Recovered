@@ -63,6 +63,7 @@ fun Map2DScreen(
     mapBitmap: Bitmap?,
     onSelectZoneAndEq: (zoneId: Int, eqIndex: Int, openModal: Boolean) -> Unit,
     onOpenZoneModal: (Int) -> Unit,
+    onOpenPhoto: (albumId: String, index: Int) -> Unit,
     onToggleGps: () -> Unit,
     onToggleCompass: () -> Unit,
     onToggleRecord: () -> Unit,
@@ -716,6 +717,13 @@ fun Map2DScreen(
         if (uiState.mapSelectedZoneId > 0) {
             val z = dataset.zones.firstOrNull { it.id == uiState.mapSelectedZoneId }
             if (z != null) {
+                val directPhotos = dataset.zonePhotos[z.id].orEmpty()
+                val relatedGal = remember(dataset, z.id) { dataset.relatedInterGalleries(z.id).firstOrNull() }
+                val photoAlbum = when {
+                    directPhotos.isNotEmpty() -> z.id.toString() to directPhotos.size
+                    relatedGal != null && relatedGal.photos.isNotEmpty() -> relatedGal.key to relatedGal.photos.size
+                    else -> null
+                }
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -740,11 +748,23 @@ fun Map2DScreen(
                                 maxLines = 1
                             )
                         }
+                        if (photoAlbum != null) {
+                            OutlinedButton(
+                                onClick = { onOpenPhoto(photoAlbum.first, 0) },
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .testTag("map_zone_photos_btn")
+                            ) {
+                                Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("الصور (${photoAlbum.second})")
+                            }
+                        }
                         Button(
                             onClick = { onOpenZoneModal(z.id) },
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                         ) {
-                            Text("فتح البطاقة الكاملة")
+                            Text("البطاقة")
                         }
                     }
                 }

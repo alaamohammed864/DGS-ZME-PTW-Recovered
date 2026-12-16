@@ -38,7 +38,8 @@ fun AreaGuideScreen(
     equipmentRows: List<EquipmentRecord>,
     englishOf: (String) -> String?,
     onOpenZone: (Int) -> Unit,
-    onOpenInterZone: (String) -> Unit
+    onOpenInterZone: (String) -> Unit,
+    onOpenPhoto: (albumId: String, index: Int) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf<String?>(null) }
@@ -119,21 +120,32 @@ fun AreaGuideScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(gal.titleAr, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                            Text(gal.relationAr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(gal.titleAr, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                                Text(gal.relationAr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text(
+                                    "${gal.photos.size} صور",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
                         }
-                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text(
-                                "${gal.photos.size} صور",
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        if (gal.photos.isNotEmpty()) {
+                            GuidePhotoStrip(
+                                photos = gal.photos,
+                                albumId = gal.key,
+                                onOpenPhoto = onOpenPhoto
                             )
                         }
                     }
@@ -145,7 +157,8 @@ fun AreaGuideScreen(
             val tInfo = dataset.types[zone.type]
             val zColor = dataset.zoneColor(zone.id)
             val zTextColor = if (isDarkColor(zColor)) Color.White else Color(0xFF111111)
-            val photoCount = dataset.zonePhotos[zone.id]?.size ?: 0
+            val photos = dataset.zonePhotos[zone.id].orEmpty()
+            val relatedGalleries = remember(dataset, zone.id) { dataset.relatedInterGalleries(zone.id) }
             val eqCount = eqCountByZone[zone.id] ?: 0
             Card(
                 modifier = Modifier
@@ -155,52 +168,128 @@ fun AreaGuideScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
-                Row(
+                Column(
                     modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(zColor)
-                            .border(1.5.dp, Color(0xFF111111), CircleShape),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text(
-                            text = "${zone.id}",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontFamily = JetBrainsMonoFontFamily,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = zTextColor
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        BiText(
-                            ar = zone.nameAr,
-                            en = englishOf(zone.nameAr),
-                            arStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                        )
-                        BiText(
-                            ar = zone.summaryAr,
-                            en = englishOf(zone.summaryAr),
-                            arStyle = MaterialTheme.typography.bodySmall,
-                            arColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                            if (tInfo != null) {
-                                Text(tInfo.labelAr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                            }
-                            Text("•  $eqCount معدة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (photoCount > 0) {
-                                Text("•  $photoCount صور", style = MaterialTheme.typography.labelSmall, color = PtwOkGreen)
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(zColor)
+                                .border(1.5.dp, Color(0xFF111111), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "${zone.id}",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = zTextColor
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            BiText(
+                                ar = zone.nameAr,
+                                en = englishOf(zone.nameAr),
+                                arStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                            )
+                            BiText(
+                                ar = zone.summaryAr,
+                                en = englishOf(zone.summaryAr),
+                                arStyle = MaterialTheme.typography.bodySmall,
+                                arColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                                if (tInfo != null) {
+                                    Text(tInfo.labelAr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                                Text("•  $eqCount معدة", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (photos.isNotEmpty()) {
+                                    Text("•  ${photos.size} صور", style = MaterialTheme.typography.labelSmall, color = PtwOkGreen)
+                                } else if (relatedGalleries.isNotEmpty()) {
+                                    Text("•  صور ربط (${relatedGalleries.sumOf { it.photos.size }})", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                } else {
+                                    Text("•  بلا صور ميدانية", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                             }
                         }
                     }
+
+                    if (photos.isNotEmpty()) {
+                        GuidePhotoStrip(
+                            photos = photos,
+                            albumId = zone.id.toString(),
+                            onOpenPhoto = onOpenPhoto
+                        )
+                    } else if (relatedGalleries.isNotEmpty()) {
+                        val firstGal = relatedGalleries.first()
+                        GuidePhotoStrip(
+                            photos = firstGal.photos,
+                            albumId = firstGal.key,
+                            onOpenPhoto = onOpenPhoto
+                        )
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun GuidePhotoStrip(
+    photos: List<PhotoItem>,
+    albumId: String,
+    onOpenPhoto: (albumId: String, index: Int) -> Unit
+) {
+    val maxThumbs = 4
+    val shown = photos.take(maxThumbs)
+    val extra = photos.size - shown.size
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        shown.forEachIndexed { idx, photo ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                    .clickable { onOpenPhoto(albumId, idx) }
+                    .testTag("guide_thumb_${albumId}_$idx")
+            ) {
+                AssetPhotoImage(
+                    assetPath = "photos/thumb/${photo.file}.webp",
+                    contentDescription = photo.captionAr.ifEmpty { "صورة ${idx + 1}" },
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (idx == shown.lastIndex && extra > 0) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.56f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "+$extra",
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+        }
+        repeat(maxThumbs - shown.size) {
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }
@@ -210,7 +299,8 @@ fun EquipmentSearchScreen(
     dataset: PlantDataset,
     equipmentRows: List<EquipmentRecord>,
     onJumpMap: (zoneId: Int, eqIndex: Int) -> Unit,
-    onOpenZone: (zoneId: Int, eqIndex: Int) -> Unit
+    onOpenZone: (zoneId: Int, eqIndex: Int) -> Unit,
+    onOpenPhoto: (albumId: String, index: Int) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var filterArea by remember { mutableStateOf<Int?>(null) }
@@ -318,7 +408,20 @@ fun EquipmentSearchScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f)
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val directPhotos = dataset.zonePhotos[eq.areaId].orEmpty()
+                            val relatedGal = remember(dataset, eq.areaId) { dataset.relatedInterGalleries(eq.areaId).firstOrNull() }
+                            val photoAlbum = when {
+                                directPhotos.isNotEmpty() -> eq.areaId.toString() to directPhotos.size
+                                relatedGal != null && relatedGal.photos.isNotEmpty() -> relatedGal.key to relatedGal.photos.size
+                                else -> null
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                if (photoAlbum != null) {
+                                    TextButton(
+                                        onClick = { onOpenPhoto(photoAlbum.first, 0) },
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                                    ) { Text("الصور (${photoAlbum.second})") }
+                                }
                                 TextButton(
                                     onClick = { onOpenZone(eq.areaId, eq.index) },
                                     modifier = Modifier.defaultMinSize(minHeight = 48.dp)

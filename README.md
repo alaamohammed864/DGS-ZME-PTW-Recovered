@@ -1,19 +1,127 @@
-# DGS ZME PTW
+# DGS ZME PTW — Native Android (Kotlin + Jetpack Compose)
 
-Native Android (Kotlin + Jetpack Compose + Material 3) Permit-to-Work (PTW) Facility Guide & Interactive Plant Atlas for the DGS ZME facility (29 operational zones, 169 equipment records, 281 3D equipment models, 103 PA/GA tags, and 190+ field inspection photos).
+دليل مناطق تصاريح العمل (Permit-to-Work) والأطلس الهندسي التفاعلي لمحطة **DGS ZME** — تطبيق أندرويد أصلي مكتوب بالكامل بلغة **Kotlin** و**Jetpack Compose (Material 3)**، أُعيد بناؤه من النسخة المستردة لتطبيق الويب الهجين (`alaamohammed864/DGS-ZME-PTW-Recovered`) مع الحفاظ على كافة البيانات والمزايا الأساسية وألوان مخطط AutoCAD الميداني.
 
-## Modules & Features
+> **ملاحظة للمطورين ونماذج الذكاء الاصطناعي (AI & Developer Handover):**
+> هذا الملف يوثق البنية الكاملة للتطبيق، هيكل الملفات، صيغ البيانات، معادلات الإحداثيات والألوان، ما تم إنجازه والتحقق منه حتى الآن، والقيود الحالية أو النقاط المفتوحة لأي تطوير لاحق.
 
-- **Interactive 3D Plant Model**: Custom Jetpack Compose `Canvas` perspective renderer supporting orbit, pan, pinch-to-zoom, camera presets (Isometric, Top, Front, Side), layer toggles (Zones, Equipment, Labels, POS tags, Inter-area links, Photo-derived structures, Base map, Grid, Illustrative Pipes + legend, Proposed elements), Isolate/Explode controls, Ground distance & polygon area measurement, North arrow & dynamic scale HUD, and 3D tap picking.
-- **2D Plant Map, Live GPS, Compass & Calibration**: Zoomable plant layout with all 29 color-coded zone polygons, 169 searchable equipment pins, live `LocationManager` GPS fix + accuracy halo, `SensorManager` compass heading cone, 2+ point Helmert least-squares map-to-GPS calibration, track recording, GPX export, and Hazard Zone (Zones 26 & 29) proximity alerts with vibration and notifications.
-- **Area Guide & Equipment Search**: Bilingual (Arabic/English) catalog of all 29 zones, Area 1 ordered building survey, field inspection photo galleries with pinch-to-zoom lightbox, inter-zone galleries, OSHA/NEBOSH 5-step risk assessment & references, and fast equipment search.
-- **Equipment Register & Engineering Audit**: Add, edit, soft-delete/restore, and override 3D model dimensions with mandatory change-reason logging; import/export CSV & XLSX workbooks; restore baseline; inspect audit KPIs, area matrix, duplicate tags, and SAT 0.6m overlap detection.
-- **Safety, Checklists, PA/GA & Training Quiz**: Category-grouped PTW checklists, safety & emergency signage reference (`F1`–`M6`), searchable PA/GA speaker/beacon directory, randomized 10-question area identification quiz, and runtime permissions/diagnostics manager.
+---
 
-## Tech Stack
+## 1. هوية المشروع وإعدادات البناء (Project Identity & Build Config)
 
-- **Language**: Kotlin
-- **UI**: Jetpack Compose + Material Design 3 (RTL Arabic + bilingual English subtitles)
-- **Bundled Fonts**: Cairo & JetBrains Mono
-- **Image Loading**: Coil (`coil-compose`)
-- **Build System**: Gradle (Kotlin DSL, AGP 9.1.1)
+- **اسم التطبيق:** `DGS ZME PTW`
+- **Application ID:** `com.aistudio.ptwguide.dgszme`
+- **Namespace:** `com.example`
+- **الحد الأدنى / المستهدف:** `minSdk = 24` · `targetSdk = 36` · `compileSdk = 36`
+- **أدوات البناء (Toolchain):**
+  - Android Gradle Plugin (AGP): `9.1.1`
+  - Kotlin + Compose Compiler Plugin: `2.4.21`
+  - Compose BOM: `2024.09.00` (Material 3, Material Icons Extended `1.7.0`)
+  - Coil Compose: `2.7.0`
+  - Navigation Compose: `2.8.9`
+  - DataStore Preferences: `1.1.7`
+  - Java Target: `17`
+- **الخطوط المدمجة محلياً (`res/font/`):** `cairo.ttf` (للواجهة العربية/الثنائية) و`jetbrains_mono.ttf` (لأرقام POS، الوسوم Tags، وإحداثيات GPS).
+- **اتجاه الواجهة:** RTL عربي أصلي مع ترجمات إنجليزية فرعية (`bilingual`) مأخوذة من `translations` داخل `plant_data.json`.
+
+---
+
+## 2. هيكل الملفات الكامل (Codebase Architecture)
+
+```text
+app/src/main/
+├── AndroidManifest.xml                  # الأذونات (INTERNET, FINE/COARSE_LOCATION, POST_NOTIFICATIONS, VIBRATE) + FileProvider
+├── assets/
+│   ├── plant_data.json                  # البيانات الأساسية: 29 منطقة، 169 معدة، 281 مجسم 3D، 103 وسوم PA/GA، 19 علامة سلامة، أنابيب، ترجمات، مخاطر
+│   ├── photos.json                      # فهرس ألبومات الصور (24 منطقة + 2 معارض ترابط بين المناطق) مع التعليقات العربية والإنجليزية
+│   ├── plant_map.png                    # مخطط المحطة الرئيسي (2490×3300)
+│   └── photos/
+│       ├── full/*.webp                  # 198 صورة ميدانية كاملة الدقة
+│       └── thumb/*.webp                 # 198 صورة مصغرة للشبكة
+├── java/com/example/
+│   ├── MainActivity.kt                  # نقطة الدخول، enableEdgeToEdge، LayoutDirection.Rtl، ModalNavigationDrawer، BackHandler الهرمي، استضافة المودالات وعارض الصور
+│   ├── data/
+│   │   ├── PlantModels.kt               # نماذج البيانات، AppSection (11 قسم)، ألوان المناطق ومساعدات التباين (isDarkColor / zoneColor)
+│   │   ├── PlantRepository.kt           # تحميل أصول JSON وBitmap، الترجمة الثنائية، وحفظ/استرجاع SharedPreferences
+│   │   └── PlantExportHelper.kt         # رياضيات المعايرة (Helmert 2D)، حساب مناطق المضلعات، تدقيق التداخل SAT 0.6m، وتصدير/استيراد GPX وCSV وXLSX
+│   ├── sensors/
+│   │   └── LocationAndCompassManager.kt # إدارة GPS متعددة المزودات (GPS + FUSED + NETWORK + PASSIVE)، فحص LocationManagerCompat، حساس البوصلة، الاهتزاز، والإشعارات
+│   ├── viewmodel/
+│   │   └── PtwViewModel.kt              # إدارة الحالة (StateFlow)، منطق GPS والمعايرة وتسجيل المسار، تنبيهات مناطق الخطر، تعديلات السجل، والاختبار التدريبي
+│   └── ui/
+│       ├── theme/Theme.kt               # ألوان PTW الصناعية الدافئة (Light/Dark)، Cairo وJetBrains Mono
+│       ├── components/
+│       │   ├── CommonComponents.kt      # BiText، ZoneBadgeChip، SearchBarField، CollapsibleInfoCard، ونوافذ الإدخال والتعديل مع السبب الإلزامي
+│       │   └── ZoneModalAndLightbox.kt  # بطاقة المنطقة الكاملة (صور، مسح المنطقة 1، معدات، احتياطات، تقييم مخاطر OSHA/NEBOSH)، معرض الترابط، وعارض الصور بالتكبير
+│       └── screens/
+│           ├── Scene3DEngine.kt         # محرك رسم ثلاثي الأبعاد بالمنظور على Compose Canvas (خوارزمية الرسام Painter's Algorithm، إضاءة اتجاهية، إسقاط الخريطة 4×4)
+│           ├── Scene3DScreen.kt         # واجهة المجسم 3D (أزرار الكاميرا، الطبقات، العزل، التفكيك، القياس، البوصلة ومقياس الرسم)
+│           ├── Map2DScreen.kt           # واجهة الخريطة 2D، البحث، GPS، المعايرة، تسجيل المسار وتصدير GPX، وتنبيهات الخطر وتعطل الموقع
+│           ├── GuideAndEquipmentScreens.kt  # دليل المناطق (29 منطقة + معارض الترابط)، بحث المعدات (169 معدة)، وسجل المعدات (CRUD + CSV/XLSX + أبعاد 3D)
+│           └── OperationsAndSafetyScreens.kt # التدقيق الهندسي، قوائم التحقق، السلامة والطوارئ، وسوم PA/GA، الاختبار التدريبي، والأذونات والتشخيص
+└── res/                                 # أيقونة التطبيق التكيفية المخصصة، الخطوط، النصوص، السمات، ومسارات FileProvider
+```
+
+---
+
+## 3. المزايا والأقسام المنفذة (Implemented Features — 11 Sections + Modals)
+
+1. **المجسم ثلاثي الأبعاد (`MODEL_3D` / `m3`)**:
+   - محرك رسم مخصص بلغة Kotlin على Compose `Canvas` دون الاعتماد على `WebView`.
+   - يدعم السحب للدوران (Orbit)، التحريك والتكبير بالإصبعين، و4 أوضاع كاميرا (`Iso`, `Top`, `Front`, `Side`).
+   - يرسم **281 مجسماً** من 12 نوعاً هندسياً (`type 0..11`) + مباني المنطقة 1 (`BLD1`) + 15 حاملة أنابيب/هياكل صور (`PHOTO_RACKS`, `photoShed`, `photoWall`, `photoFence`, `g23`) + 7 شبكات أنابيب توضيحية (`PIPES`) + عناصر مقترحة (`PROP_LIST`) + شبكة مرجعية + مخطط الأرضية المنظور.
+   - يدعم النقر لاختيار المعدة أو المنطقة، العزل (`Isolate`)، التفكيك (`Explode`)، أداة قياس المسافة والمضلع، بوصلة الشمال ومقياس رسم ديناميكي.
+
+2. **الخريطة والموقع وGPS (`MAP_GPS` / `mp`)**:
+   - عرض `plant_map.png` بإحداثيات العالم `(wx = 2190 + 10*x, wy = 1240 + 10*z)` مع المضلعات الـ 29 الملونة بألوان CAD الأصلية.
+   - شريط بحث مباشر للمناطق والمعدات مع القفز الفوري وتظليل المعدات داخل المنطقة.
+   - معايرة الخريطة بالإحداثيات الجغرافية عبر حل **Helmert 2D Least-Squares** بنقطتين فأكثر (باستخدام متوسط قراءات GPS أو الإدخال اليدوي مع دعم الأرقام العربية `٠-٩`).
+   - تسجيل المسار (`Track Recording`) وتصديره بصيغة **GPX** عبر `CreateDocument`.
+   - تنبيهات الاقتراب أو الدخول إلى مناطق الخطر (**المنطقة 26: المشاعل** و**المنطقة 29: ضغط الغاز**) مع اهتزاز وإشعار نظامي.
+
+3. **دليل المناطق وبطاقة التفاصيل وعارض الصور (`AREA_GUIDE` + `ZoneDetailModal` + `PhotoLightboxOverlay`)**:
+   - دليل قابل للبحث والتصفية للمناطق الـ 29 + معرضي الترابط (`inter_pipes`, `inter_generators`).
+   - بطاقة المنطقة تعرض: شارة رقم المنطقة بلونها المطابق للرسم الهندسي، الترتيب الميداني للمباني (للمنطقة 1)، شبكة الصور المصغرة، الوصف التفصيلي، قائمة المعدات، اشتراطات PTW، وتقييم المخاطر الخماسي (OSHA / NEBOSH) مع روابط المراجع.
+   - عارض صور بملء الشاشة يدعم التكبير حتى 5×، السحب، التنقل بين الصور، والتعليقات ثنائية اللغة.
+
+4. **المعدات وسجل التعديلات (`EQUIPMENT` & `REGISTER`)**:
+   - بحث شامل في **169 معدة** مسجلة مع حالة الربط ثلاثي الأبعاد.
+   - إضافة، تعديل، حذف ناعم/استرجاع، وتعديل أبعاد المجسم 3D (`a`, `b`, `rot`) مع **إلزامية إدخال سبب التغيير** وحفظ سجل تاريخي (`RegisterChangeLog`).
+   - استيراد وتصدير ملفات **CSV** و**Excel (.xlsx)** (مبني محلياً بـ `ZipOutputStream` و`XmlPullParser` دون مكتبات خارجية ثقيلة) + استعادة الأصل.
+
+5. **التدقيق الهندسي، السلامة، التحقق، PA/GA، الاختبار، والأذونات**:
+   - **التدقيق الهندسي (`AUDIT`)**: 6 مؤشرات KPI، مصفوفة تغطية المناطق، المعدات غير المرتبطة، الوسوم المكررة، وحساب تداخلات المجسمات بخوارزمية **SAT (Separating Axis Theorem)** بمسافة أمان `0.6m`.
+   - **قوائم التحقق (`CHECKLISTS`)**: 7 فئات مع شارات المناطق بألوانها الحقيقية وحفظ حالة الإنجاز محلياً.
+   - **السلامة والطوارئ (`SAFETY`)**: جدول رموز السلامة الـ 19 (`F1`–`M6`) وملاحظات مخطط الهروب وما قبل التصريح.
+   - **وسوم PA/GA (`PAGA`)**: بحث في **103 وسم** (86 مكبر صوت + 17 منارة ضوئية).
+   - **الاختبار التدريبي (`QUIZ`)**: 10 أسئلة عشوائية لتحديد أرقام المناطق مع التصحيح الفوري والنتيجة.
+   - **الأذونات والتطبيق (`PERMISSIONS`)**: فحص حي لحالة خدمات الموقع في الجهاز (`LocationManagerCompat.isLocationEnabled`)، أذونات الموقع والإشعارات، حساس البوصلة، زر اختبار GPS، وفتح إعدادات النظام مباشرة عند إطفاء الموقع، بالإضافة إلى سجل التشخيص (`diagLogs`).
+
+---
+
+## 4. التخزين المحلي (Local Persistence Keys)
+
+يُحفظ كل التقدم في `SharedPreferences` باسم `dgs_zme_ptw_prefs`:
+- `ptw_reg`: تعديلات سجل المعدات، الإضافات، المحذوفات، تعديلات أبعاد 3D، وسجل التغييرات (`RegisterOverlay`).
+- `ptw_cal`: نقاط معايرة الخريطة مع GPS (`CalibrationPoint`).
+- `ptw_trk`: نقاط المسار المسجل (`TrackPoint`, بحد أقصى 10,000 نقطة).
+- `geo_hi`, `geo_resume`, `geo_alert`, `geo_vib`: تفضيلات دقة GPS والتنبيهات.
+- `ptw_ck_checked`: مفاتيح بنود قوائم التحقق المنجزة.
+
+---
+
+## 5. أين وصلنا في التطوير؟ (Current Status & Changelog)
+
+- **[مكتمل]** إعادة كتابة المشروع بالكامل من حزمة APK/Capacitor مستردة إلى تطبيق أندرويد أصلي (`Kotlin + Jetpack Compose`) وحذف مخلفات الحزمة القديمة (`classes*.dex`, `assets/public`, إلخ).
+- **[مكتمل]** تصحيح ألوان المناطق ومطابقتها مع مخطط AutoCAD المرفق (`ZM_DGS_Exp_PTW_Areas_R.01`):
+  - توحيد شارات دليل المناطق، بطاقة تفاصيل المنطقة، وقوائم التحقق لتستخدم لون كل منطقة الفعلي (`dataset.zoneColor(id)`) بدلاً من ألوان الفئات السبع العامة.
+  - تحسين شفافية المضلعات في الخريطة 2D والمجسم 3D وإضافة تباين ذكي للنص (`isDarkColor` / `isDarkColorInt`) لضمان وضوح الأرقام فوق الخلفيات الزرقاء والحمراء والداكنة.
+- **[مكتمل]** إصلاح نظام GPS والأذونات:
+  - إضافة فحص `LocationManagerCompat.isLocationEnabled` وإظهار تنبيه وزر مباشر لفتح إعدادات الموقع في أندرويد عند تعطيل خدمات الموقع.
+  - تفعيل الاستماع لجميع المزودات المتاحة (`GPS_PROVIDER`, `FUSED_PROVIDER` على API 31+, `NETWORK_PROVIDER`, `PASSIVE_PROVIDER`) مع إرسال `getLastKnownLocation` فوراً.
+  - تحديث حالة الأذونات تلقائياً عند العودة للشاشة (`ON_RESUME`) وبعد منح الإذن مباشرة.
+- **[مكتمل]** التحقق من البناء بنجاح عبر `compile_applet` بدون أخطاء.
+
+### قيود حالية وخطوات مقترحة مستقبلاً (Known Limitations & Next Steps)
+- **تتبع الخلفية (Background GPS):** يعمل استقبال GPS وتنبيهات الخطر حالياً أثناء بقاء التطبيق نشطاً في الواجهة الأمامية؛ إذا استلزم العمل الميداني تتبعاً مستمراً والشاشة مغلقة فيجب إضافة `ForegroundService` بنوع `location` مستقبلاً.
+- **الاختبار الميداني وعلى الأجهزة الحقيقية:** يعتمد GPS والبوصلة على عتاد الجهاز الفعلي أو محقن الموقع في المحاكي؛ لم يتم تشغيل اختبارات وحدات (Robolectric/JUnit) بعد على المشروع الجديد ويمكن إضافتها تحت `app/src/test/` للتحقق الآلي من معادلات Helmert وتدقيق SAT وتصدير Excel.

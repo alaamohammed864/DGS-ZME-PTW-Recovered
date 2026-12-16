@@ -280,3 +280,10 @@ fun PlantDataset.zoneColor(zoneId: Int): Color {
     return z?.let { types[it.type]?.color } ?: Color(0xFF607D8B)
 }
 
+fun PlantDataset.relatedInterGalleries(zoneId: Int): List<InterZoneGallery> {
+    val numRegex = Regex("\\d+")
+    return interZoneGalleries.values.filter { gal ->
+        numRegex.findAll(gal.relationAr).any { it.value.toIntOrNull() == zoneId }
+    }
+}
+
