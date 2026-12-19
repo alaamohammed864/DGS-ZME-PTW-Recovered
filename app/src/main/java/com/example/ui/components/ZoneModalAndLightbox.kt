@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.ZoomOutMap
@@ -136,6 +137,25 @@ fun ZoneDetailModal(
                         arStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.weight(1f)
                     )
+                    IconButton(
+                        onClick = {
+                            val deepLink = "dgszme://zone/$zoneId"
+                            val shareText = buildString {
+                                append("المنطقة ${zone.id} — ${zone.nameAr}")
+                                englishOf("المنطقة ${zone.id} — ${zone.nameAr}")?.let { append("\n$it") }
+                                append("\n\n$deepLink")
+                            }
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "DGS ZME PTW — Area ${zone.id}")
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "مشاركة رابط المنطقة / Share zone"))
+                        },
+                        modifier = Modifier.testTag("zone_modal_share")
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = "مشاركة رابط المنطقة / Share zone link")
+                    }
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("zone_modal_close")

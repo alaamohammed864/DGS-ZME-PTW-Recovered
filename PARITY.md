@@ -43,12 +43,12 @@
 ### [ب] المعمارية
 | # | البند | Android | Web | ملاحظات |
 |---|---|---|---|---|
-| 9 | Hilt + تقسيم ViewModel / تقسيم `app.js` إلى وحدات ES | `PLANNED` | `PLANNED` | المرحلة التالية |
-| 10 | Room بدل SharedPreferences / IndexedDB بدل localStorage + ترحيل | `PLANNED` | `PLANNED` | المرحلة التالية |
-| 11 | التحقق عند التحميل (`kotlinx.serialization` / Zod أو ajv) | `PLANNED` | `PLANNED` | المرحلة التالية |
-| 12 | i18n (`strings.xml` ar/en / `ar.json` & `en.json` + مبدّل لغة) | `PLANNED` | `PLANNED` | المرحلة التالية |
-| 13 | الروابط العميقة (`dgszme://zone/12` / `#/zone/12` + مشاركة) | `PLANNED` | `PLANNED` | المرحلة التالية |
-| 14 | فصل الحسابات + ملف القيم الذهبية المشترك | `PARTIAL` | `PARTIAL` | أُنشئ `shared/golden/math_vectors.json`؛ يتبقى ربط اختبارات JUnit وVitest |
+| 9 | Hilt + تقسيم ViewModel / تقسيم `app.js` إلى وحدات ES | `DONE` | `DONE` | Android: Hilt + 4 `@HiltViewModel` (`PtwViewModel`, `RegisterAuditViewModel`, `MapGpsViewModel`, `SafetyQuizViewModel`) + 5 UseCases. Web: تقسيم `app.js` إلى `core/`, `store/`, `ui/`, `features/`, `main.js` (وإزالة `app.js` و`math.js` القديمين) |
+| 10 | Room بدل SharedPreferences / IndexedDB بدل localStorage + ترحيل | `DONE` | `DONE` | Android: Room (`dgs_zme_ptw.db`, 9 جداول) + `PtwLocalStore` مع ترحيل تلقائي لمرة واحدة من `SharedPreferences`. Web: IndexedDB (`dgs_zme_ptw_db`) مع ترحيل تلقائي لمرة واحدة من `localStorage` |
+| 11 | التحقق عند التحميل (`kotlinx.serialization` / مُحقّق JS) | `DONE` | `DONE` | Android: `DatasetValidator.kt` (`kotlinx.serialization.json`). Web: `web/js/core/validator.js` مدمج عند التحميل (بلا اعتماديات خارجية لحفظ نشر Vercel zero-build) |
+| 12 | i18n (`strings.xml` ar/en / `ar.json` & `en.json` + مبدّل لغة) | `PARTIAL` | `PARTIAL` | Android: `values/strings.xml` و`values-en/strings.xml` + مبدّل لغة لحظي وRTL/LTR. Web: `web/i18n/{ar,en}.json` و`i18n.js` وزر `#lang-switch-btn`. القشرة/القوائم/الأزرار الرئيسية منقولة؛ بعض النصوص الداخلية داخل الشاشات ما زالت مدمجة للترحيل الكامل لاحقاً |
+| 13 | الروابط العميقة (`dgszme://zone/12` / `#/zone/12` + مشاركة) | `DONE` | `DONE` | Android: `intent-filter` في `AndroidManifest.xml` + معالجة `onCreate`/`onNewIntent` + زر مشاركة (`ACTION_SEND`). Web: `web/js/core/router.js` (`#/zone/<id>`) + زر مشاركة (`navigator.share` مع نسخ للحافظة) |
+| 14 | فصل الحسابات + ملف القيم الذهبية المشترك | `DONE` | `DONE` | Android: `PurePlantMath.kt` (بلا استيرادات Android/Compose) + `toUtm` + اختبار JUnit `PlantMathGoldenTest`. Web: `web/js/core/math.js` + `toUtm` + `scripts/test-web-golden.mjs`. كلاهما يمران على `shared/golden/math_vectors.json` (`overlaps=65`, `zoneAt(2008,1121)=20`) |
 
 ### [و] الجودة والأداء
 | # | البند | Android | Web | ملاحظات |

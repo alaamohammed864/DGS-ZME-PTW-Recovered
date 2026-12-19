@@ -11,6 +11,9 @@ class PlantRepository(private val context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("dgs_zme_ptw_prefs", Context.MODE_PRIVATE)
 
+    var validationReport: DatasetValidationReport? = null
+        private set
+
     val dataset: PlantDataset by lazy { loadDataset() }
     private val enByAr: Map<String, String> by lazy { dataset.translations }
 
@@ -41,6 +44,7 @@ class PlantRepository(private val context: Context) {
     private fun loadDataset(): PlantDataset {
         val plantJson = context.assets.open("plant_data.json").bufferedReader().use { it.readText() }
         val photosJson = context.assets.open("photos.json").bufferedReader().use { it.readText() }
+        validationReport = DatasetValidator.validate(plantJson, photosJson)
         val root = JSONObject(plantJson)
         val pRoot = JSONObject(photosJson)
 

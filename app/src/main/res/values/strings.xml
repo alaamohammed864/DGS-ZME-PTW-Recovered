@@ -2,8 +2,26 @@
 <resources>
     <string name="app_name">DGS ZME PTW</string>
     <string name="app_header_title">دليل مناطق تصاريح العمل (PTW) – محطة DGS ZME</string>
-    <string name="app_header_subtitle">29 منطقة · نموذج المحطة ثلاثي الأبعاد / 29 Areas · 3D Plant Model</string>
-    <string name="menu_open">فتح القائمة / Open menu</string>
-    <string name="menu_close">إغلاق القائمة / Close menu</string>
-    <string name="drawer_title">الأقسام والأدوات / Sections &amp; Tools</string>
+    <string name="app_header_subtitle">29 منطقة · نموذج المحطة ثلاثي الأبعاد</string>
+    <string name="menu_open">فتح القائمة</string>
+    <string name="menu_close">إغلاق القائمة</string>
+    <string name="drawer_title">الأقسام والأدوات</string>
+    <string name="action_3d">المجسم ثلاثي الأبعاد</string>
+    <string name="action_map">الخريطة</string>
+    <string name="action_switch_lang">EN</string>
+    <string name="action_switch_lang_cd">تبديل اللغة إلى الإنجليزية</string>
+    <string name="action_share_zone">مشاركة رابط المنطقة</string>
+    <string name="action_close">إغلاق</string>
+    <string name="loading_plant_data">جاري تحميل بيانات المحطة...</string>
+    <string name="section_m3">المجسم ثلاثي الأبعاد</string>
+    <string name="section_mp">الخريطة والموقع وGPS</string>
+    <string name="section_pm">الأذونات والتطبيق</string>
+    <string name="section_gd">دليل المناطق</string>
+    <string name="section_eq">المعدات والبحث</string>
+    <string name="section_rg">سجل المعدات (تعديل وتصدير)</string>
+    <string name="section_audit">تدقيق النموذج الهندسي</string>
+    <string name="section_ck">قوائم التحقق</string>
+    <string name="section_sf">السلامة والطوارئ</string>
+    <string name="section_pg">وسوم PA/GA</string>
+    <string name="section_qz">اختبار تدريبي</string>
 </resources>

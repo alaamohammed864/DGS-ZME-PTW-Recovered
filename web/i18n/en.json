@@ -1,0 +1,30 @@
+{
+  "brand": "DGS ZME PTW",
+  "drawerSub": "Field Guide & Permit To Work",
+  "loading": "Loading plant data, photos, and maps...",
+  "loadingError": "Failed to load plant data",
+  "menuOpen": "Open menu",
+  "menuClose": "Close menu",
+  "quick3d": "3D",
+  "quickMap": "🗺️ Map",
+  "switchLang": "ع",
+  "switchLangTitle": "التبديل إلى العربية",
+  "shareZone": "🔗 Share",
+  "shareZoneCopied": "Zone link copied: {url}",
+  "shareZoneFailed": "Link: {url}",
+  "validationWarning": "⚠ Data validation notes ({count})",
+  "zoneNotFound": "Area {id} not found",
+  "langChanged": "Language switched to English",
+  "sections": {
+    "m3": "3D Plant Model",
+    "mp": "Map, Location & GPS",
+    "gd": "Area Guide",
+    "eq": "Equipment & Search",
+    "rg": "Equipment Register",
+    "audit": "Engineering Model Audit",
+    "ck": "Checklists",
+    "sf": "Safety & Emergency",
+    "pg": "PA/GA Tags",
+    "qz": "Training Quiz"
+  }
+}

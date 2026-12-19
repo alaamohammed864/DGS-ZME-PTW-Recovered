@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DGS ZME PTW</string>
+    <string name="app_header_title">PTW Area Guide – DGS ZME Plant</string>
+    <string name="app_header_subtitle">29 Areas · 3D Plant Model</string>
+    <string name="menu_open">Open menu</string>
+    <string name="menu_close">Close menu</string>
+    <string name="drawer_title">Sections &amp; Tools</string>
+    <string name="action_3d">3D Model</string>
+    <string name="action_map">Map</string>
+    <string name="action_switch_lang">ع</string>
+    <string name="action_switch_lang_cd">Switch language to Arabic</string>
+    <string name="action_share_zone">Share zone link</string>
+    <string name="action_close">Close</string>
+    <string name="loading_plant_data">Loading plant data...</string>
+    <string name="section_m3">3D Plant Model</string>
+    <string name="section_mp">Map, Location &amp; GPS</string>
+    <string name="section_pm">Permissions &amp; App</string>
+    <string name="section_gd">Area Guide</string>
+    <string name="section_eq">Equipment &amp; Search</string>
+    <string name="section_rg">Equipment Register</string>
+    <string name="section_audit">Engineering Model Audit</string>
+    <string name="section_ck">Checklists</string>
+    <string name="section_sf">Safety &amp; Emergency</string>
+    <string name="section_pg">PA/GA Tags</string>
+    <string name="section_qz">Training Quiz</string>
+</resources>

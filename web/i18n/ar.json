@@ -1,0 +1,30 @@
+{
+  "brand": "DGS ZME PTW",
+  "drawerSub": "الدليل الميداني وتصاريح العمل",
+  "loading": "جاري تحميل بيانات المحطة والصور والخرائط...",
+  "loadingError": "تعذّر تحميل بيانات المحطة",
+  "menuOpen": "فتح القائمة",
+  "menuClose": "إغلاق القائمة",
+  "quick3d": "3D",
+  "quickMap": "🗺️ خريطة",
+  "switchLang": "EN",
+  "switchLangTitle": "Switch to English",
+  "shareZone": "🔗 مشاركة",
+  "shareZoneCopied": "تم نسخ رابط المنطقة: {url}",
+  "shareZoneFailed": "الرابط: {url}",
+  "validationWarning": "⚠ ملاحظات تحقق من البيانات ({count})",
+  "zoneNotFound": "المنطقة رقم {id} غير موجودة",
+  "langChanged": "تم التبديل إلى العربية",
+  "sections": {
+    "m3": "المجسم ثلاثي الأبعاد",
+    "mp": "الخريطة والموقع وGPS",
+    "gd": "دليل المناطق",
+    "eq": "المعدات والبحث",
+    "rg": "سجل المعدات (تعديل وتصدير)",
+    "audit": "تدقيق النموذج الهندسي",
+    "ck": "قوائم التحقق",
+    "sf": "السلامة والطوارئ",
+    "pg": "وسوم PA/GA",
+    "qz": "اختبار تدريبي"
+  }
+}
