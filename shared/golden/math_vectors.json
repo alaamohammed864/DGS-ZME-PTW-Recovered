@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Golden test vectors shared between Android (JUnit) and Web (Vitest) for math parity.",
+  "enu": [
+    {
+      "input": {
+        "lat": 30.4158,
+        "lon": 47.6108,
+        "originLat": 30.4131707,
+        "originLon": 47.6091658
+      },
+      "expected": [
+        157.02073032952944,
+        291.4826585412174
+      ]
+    }
+  ],
+  "distanceMeters": [
+    {
+      "input": {
+        "lat1": 30.4131707,
+        "lon1": 47.6091658,
+        "lat2": 30.4158,
+        "lon2": 47.6108
+      },
+      "expected": 331.08556293422816
+    }
+  ],
+  "helmert": {
+    "calibrationPoints": [
+      {
+        "wx": 1875.7,
+        "wy": 1756,
+        "lat": 30.4131707,
+        "lon": 47.6091658
+      },
+      {
+        "wx": 2190,
+        "wy": 1240,
+        "lat": 30.4158,
+        "lon": 47.6108
+      },
+      {
+        "wx": 2520,
+        "wy": 980,
+        "lat": 30.4171,
+        "lon": 47.6126
+      }
+    ],
+    "expectedTransform": {
+      "p": 1.8410876976719563,
+      "q": 0.08232257379393303,
+      "tx": 1876.4159913332971,
+      "ty": 1758.1774121066596,
+      "originLat": 30.4131707,
+      "originLon": 47.6091658,
+      "errorMeters": 2.160788634625439
+    },
+    "sampleQuery": {
+      "lat": 30.4145,
+      "lon": 47.61
+    },
+    "expectedWorld": [
+      2036.1169384795278,
+      1493.4631853844494
+    ]
+  },
+  "polygonArea": [
+    {
+      "input": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "expected": 200
+    }
+  ],
+  "zoneAt": [
+    {
+      "input": {
+        "wx": 1944,
+        "wy": 1856
+      }
+    },
+    {
+      "input": {
+        "wx": 2008,
+        "wy": 1121
+      },
+      "expectedZoneId": 0
+    }
+  ],
+  "auditEquipmentType": [
+    {
+      "input": {
+        "tag": "345700PS002 A/B",
+        "desc": "SANITARY SEWAGE SUMP PUMPS"
+      },
+      "expected": "مضخة"
+    },
+    {
+      "input": {
+        "tag": "343600FM003",
+        "desc": "LLP GAS FISCAL METERING PACKAGE"
+      },
+      "expected": "حزمة / وحدة"
+    },
+    {
+      "input": {
+        "tag": "T-101",
+        "desc": "Storage Tank"
+      },
+      "expected": "خزان / وعاء"
+    }
+  ],
+  "satOverlapCount": {
+    "gap": 0.6,
+    "expectedBaselineOverlaps": 65
+  }
+}

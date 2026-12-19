@@ -1,0 +1,40 @@
+# Gradle & Android build artifacts
+.gradle/
+.build-outputs/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+
+# Keystores (never commit production keystores)
+*.jks
+*.keystore
+!debug.keystore
+debug.keystore.base64
+
+# Node / Web build artifacts
+node_modules/
+web/dist/
+dist/
+npm-debug.log*
+.vite/
+.vercel/
+.env
+.env.local
+.env.*.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# AI Studio local state (do NOT delete metadata.json)
+.aistudio/

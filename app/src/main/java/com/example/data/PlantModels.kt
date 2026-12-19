@@ -211,6 +211,7 @@ data class AuditSummary(
 )
 
 data class PlantDataset(
+    val schemaVersion: String = "1.0.0",
     val types: Map<String, ZoneTypeInfo>,
     val checklists: Map<String, List<String>>,
     val zones: List<ZoneInfo>,

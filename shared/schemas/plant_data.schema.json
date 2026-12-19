@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/alaamohammed864/DGS-ZME-PTW-Recovered/shared/schemas/plant_data.schema.json",
+  "title": "DGS ZME PTW Plant Dataset",
+  "description": "Single source of truth schema shared between Android (Kotlin/Compose) and Web (JS/Vite).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "types",
+    "checklists",
+    "zones",
+    "equipment",
+    "areaRef",
+    "riskSteps",
+    "riskReferences",
+    "zoneSurvey",
+    "zoneDesc",
+    "zonePolygons",
+    "models3d",
+    "nn",
+    "buildings1",
+    "photoRacks",
+    "pipes",
+    "safetySigns",
+    "pagaTags",
+    "hazards",
+    "translations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "types": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "prefixItems": [
+          { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          { "type": "string", "minLength": 1 }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "checklists": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "cx", "cy", "w", "h", "height", "type", "nameAr", "summaryAr"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "cx": { "type": "number" },
+          "cy": { "type": "number" },
+          "w": { "type": "number", "minimum": 0 },
+          "h": { "type": "number", "minimum": 0 },
+          "height": { "type": "number", "minimum": 0 },
+          "type": { "type": "string", "minLength": 1 },
+          "nameAr": { "type": "string", "minLength": 1 },
+          "summaryAr": { "type": "string" }
+        }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "pos", "tag", "desc", "areaId"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "pos": { "type": "string", "minLength": 1 },
+          "tag": { "type": "string", "minLength": 1 },
+          "desc": { "type": "string" },
+          "areaId": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "areaRef": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "riskSteps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "text"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "riskReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "url"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "pattern": "^https?://" }
+        }
+      }
+    },
+    "zoneSurvey": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "zoneDesc": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "zonePolygons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["c", "p", "l"],
+        "properties": {
+          "c": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "p": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "prefixItems": [{ "type": "number" }, { "type": "number" }],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "l": {
+            "type": "array",
+            "prefixItems": [{ "type": "number" }, { "type": "number" }],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "models3d": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "x", "z", "a", "b", "rot", "areaId", "eqIndex", "colorIdx"],
+        "properties": {
+          "type": { "type": "integer", "minimum": 0, "maximum": 11 },
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "a": { "type": "number" },
+          "b": { "type": "number" },
+          "rot": { "type": "number" },
+          "areaId": { "type": "integer" },
+          "eqIndex": { "type": "integer" },
+          "colorIdx": { "type": "integer" }
+        }
+      }
+    },
+    "nn": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "integer" }
+      }
+    },
+    "buildings1": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "x", "z", "w", "d", "kind"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "w": { "type": "number" },
+          "d": { "type": "number" },
+          "kind": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "photoRacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["areaId", "cx", "cz", "len", "depth", "h", "levels", "turn"],
+        "properties": {
+          "areaId": { "type": "integer", "minimum": 1 },
+          "cx": { "type": "number" },
+          "cz": { "type": "number" },
+          "len": { "type": "number" },
+          "depth": { "type": "number" },
+          "h": { "type": "number" },
+          "levels": { "type": "integer", "minimum": 1 },
+          "turn": { "type": "number" }
+        }
+      }
+    },
+    "pipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nameAr", "color", "paths"],
+        "properties": {
+          "nameAr": { "type": "string", "minLength": 1 },
+          "color": { "type": "integer" },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [{ "type": "number" }, { "type": "number" }],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    "safetySigns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "descAr", "count"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "descAr": { "type": "string", "minLength": 1 },
+          "count": { "type": "string" }
+        }
+      }
+    },
+    "pagaTags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tag", "typeAr", "typeEn"],
+        "properties": {
+          "tag": { "type": "string", "minLength": 1 },
+          "typeAr": { "type": "string", "minLength": 1 },
+          "typeEn": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "hazards": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "translations": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

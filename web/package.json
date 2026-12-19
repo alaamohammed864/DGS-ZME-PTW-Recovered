@@ -1,0 +1,18 @@
+{
+  "name": "dgs-zme-ptw-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DGS ZME PTW Web App — synced with shared/ dataset and prepared for Vite ES-module migration (Phase B).",
+  "type": "module",
+  "scripts": {
+    "sync": "node ../scripts/sync-shared.mjs",
+    "sync:check": "node ../scripts/sync-shared.mjs --check",
+    "validate": "node ../scripts/validate-data.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

@@ -261,7 +261,9 @@ class PlantRepository(private val context: Context) {
             )
         }
 
+        val schemaVersion = root.optString("schemaVersion", "1.0.0")
         return PlantDataset(
+            schemaVersion = schemaVersion,
             types = types,
             checklists = checklists,
             zones = zones,

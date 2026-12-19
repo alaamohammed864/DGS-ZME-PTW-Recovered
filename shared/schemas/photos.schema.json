@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/alaamohammed864/DGS-ZME-PTW-Recovered/shared/schemas/photos.schema.json",
+  "title": "DGS ZME PTW Field Photos Index",
+  "type": "object",
+  "required": ["schemaVersion", "zonePhotos", "interZoneGalleries"],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "zonePhotos": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/photoItem"
+        }
+      }
+    },
+    "interZoneGalleries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["title", "relation", "photos"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "relation": { "type": "string", "minLength": 1 },
+          "photos": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/photoItem" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "photoItem": {
+      "type": "object",
+      "required": ["f"],
+      "properties": {
+        "f": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "c": { "type": "string" },
+        "en": { "type": "string" }
+      }
+    }
+  }
+}

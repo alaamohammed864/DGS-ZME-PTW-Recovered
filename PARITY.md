@@ -1,0 +1,96 @@
+# DGS ZME PTW — مصفوفة التكافؤ (Feature Parity Matrix)
+
+توثق هذه المصفوفة حالة كل ميزة وتحسين من البنود الـ50 بين نسختَي **Android (`app/`)** و**Web (`web/`)**.
+
+الرموز:
+- `DONE`: منفذ ومتحقق منه
+- `PARTIAL`: منفذ جزئياً أو أساسه جاهز بانتظار مرحلة لاحقة
+- `PLANNED`: مجدول في مرحلة قادمة
+- `EXTERNAL`: يتطلب GitHub / Vercel / أجهزة فعلية خارج بيئة البناء الحالية
+
+---
+
+## الميزات الحالية الأساسية (Baseline v1.0.0)
+
+| الميزة | Android | Web | ملاحظات / قيد المنصة |
+|---|---|---|---|
+| المجسم ثلاثي الأبعاد التفاعلي (281 مجسم) | `DONE` | `DONE` | Android: Compose Canvas / Web: HTML5 Canvas |
+| الخريطة ثنائية الأبعاد بألوان CAD (29 منطقة) | `DONE` | `DONE` | نفس `shared/plant_data.json` و`shared/plant_map.png` |
+| معايرة GPS بـ Helmert 2D | `DONE` | `DONE` | قيم ذهبية في `shared/golden/math_vectors.json` |
+| تتبع المسار وتصدير GPX | `DONE` | `DONE` | Android: `CreateDocument` / Web: تنزيل Blob |
+| دليل المناطق + معارض الترابط + عارض الصور | `DONE` | `DONE` | 198 صورة مصغّرة + 198 كاملة من `shared/photos/` |
+| بحث المعدات (169) وسجل CRUD + CSV/XLSX | `DONE` | `DONE` | استرجاع/تعديل/حذف مع سبب إلزامي |
+| التدقيق الهندسي + تداخل SAT 0.6 م | `DONE` | `DONE` | نفس خوارزمية OBB/SAT |
+| قوائم التحقق، السلامة، PA/GA (103)، الاختبار | `DONE` | `DONE` | RTL عربي + ترجمة إنجليزية |
+| الأذونات وحالة GPS | `DONE` | `PARTIAL` | Web يعتمد على Permissions API للمتصفح |
+
+---
+
+## التحسينات الـ50 حسب الترتيب المعتمد: (أ) → (ب) → (و) → (ج) → (د) → (هـ) → (ب2) → (ز)
+
+### [أ] الأساس المشترك
+| # | البند | Android | Web | ملاحظات |
+|---|---|---|---|---|
+| 1 | `shared/` مصدر بيانات وحيد + سكربت مزامنة | `DONE` | `DONE` | `scripts/sync-shared.mjs` + مهمة Gradle `syncSharedAssets` |
+| 2 | `schemaVersion` + JSON Schema + تحقق آلي | `DONE` | `DONE` | `shared/schemas/*.schema.json` + `scripts/validate-data.mjs` |
+| 3 | تنظيف المخلفات الجذرية + `.gitignore` | `DONE` | `DONE` | حُذفت `META-INF/` الجذرية. **ملاحظة بيئة:** `metadata.json` و`public/assets/aistudio/` محفوظان عمداً (مطلوب للمنصة + صورة CAD المرفقة) و`.gradle/` أُضيف لـ `.gitignore` |
+| 4 | APK في GitHub Releases + Git LFS للـ GLB | `PARTIAL` | `PARTIAL` | أُعدّ `.gitattributes` و`shared/models/README.md` وملف CI؛ يتطلب ربط مستودع GitHub لتفعيل Releases وLFS |
+| 5 | توحيد `namespace`/`applicationId` + Vite للويب | `PARTIAL` | `PARTIAL` | Web: أُضيف `web/package.json` و`web/vite.config.js` مع إبقاء Vercel zero-build حالياً. Android: أُبقي `namespace="com.example"` و`applicationId="com.aistudio.ptwguide.dgszme"` حفاظاً على توافق التثبيت الحالي |
+| 6 | Version Catalog + تحديث الاعتماديات | `PARTIAL` | `PARTIAL` | `gradle/libs.versions.toml` قائم ومُرتب (AGP 9.1.1 / Kotlin 2.4.21)؛ ترقية BOM/Navigation/Coil مجدولة عند التحقق الكامل في CI |
+| 7 | `PARITY.md` | `DONE` | `DONE` | هذا الملف |
+| 8 | `ARCHITECTURE.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, لقطات الشاشة | `PARTIAL` | `PARTIAL` | التوثيق مكتمل؛ لقطات الشاشة تتطلب جهازاً/محاكياً خارج بيئة البناء النصية |
+
+### [ب] المعمارية
+| # | البند | Android | Web | ملاحظات |
+|---|---|---|---|---|
+| 9 | Hilt + تقسيم ViewModel / تقسيم `app.js` إلى وحدات ES | `PLANNED` | `PLANNED` | المرحلة التالية |
+| 10 | Room بدل SharedPreferences / IndexedDB بدل localStorage + ترحيل | `PLANNED` | `PLANNED` | المرحلة التالية |
+| 11 | التحقق عند التحميل (`kotlinx.serialization` / Zod أو ajv) | `PLANNED` | `PLANNED` | المرحلة التالية |
+| 12 | i18n (`strings.xml` ar/en / `ar.json` & `en.json` + مبدّل لغة) | `PLANNED` | `PLANNED` | المرحلة التالية |
+| 13 | الروابط العميقة (`dgszme://zone/12` / `#/zone/12` + مشاركة) | `PLANNED` | `PLANNED` | المرحلة التالية |
+| 14 | فصل الحسابات + ملف القيم الذهبية المشترك | `PARTIAL` | `PARTIAL` | أُنشئ `shared/golden/math_vectors.json`؛ يتبقى ربط اختبارات JUnit وVitest |
+
+### [و] الجودة والأداء
+| # | البند | Android | Web | ملاحظات |
+|---|---|---|---|---|
+| 45 | اختبارات JUnit/Compose UI وVitest/Playwright | `PLANNED` | `PLANNED` | بعد المرحلة (ب) |
+| 46 | GitHub Actions matrix (build/lint/tests/APK/Vercel) | `PARTIAL` | `PARTIAL` | أُضيف قالب `.github/workflows/ci.yml` جاهز للعمل فور الدفع إلى GitHub |
+| 47 | Baseline Profiles/Macrobenchmark + PWA/SW/Lighthouse | `PLANNED` | `PLANNED` | قيد التنفيذ لاحقاً |
+| 48 | تسجيل الأعطال وسجل تشخيص قابل للتصدير | `PARTIAL` | `PLANNED` | سجل تشخيص GPS متوفر حالياً في Android |
+
+### [ج] الخريطة وGPS
+| # | البند | Android | Web | ملاحظات قيد المنصة |
+|---|---|---|---|---|
+| 23 | UTM 38N + Helmert + RMS + كشف الشواذ | `PLANNED` | `PLANNED` | |
+| 24 | التتبع والشاشة مغلقة | `PLANNED` | `PLANNED` | Android: `ForegroundService(location)` / **قيد الويب:** المتصفح يوقف GPS عند قفل الشاشة؛ البديل: Screen Wake Lock + تحذير واضح للمستخدم |
+| 25 | Hysteresis لتنبيهات 26/29 وحساسية | `PARTIAL` | `PLANNED` | Android لديه تأكيد 2-3 قراءات مبدئي |
+| 26 | تقطيع `plant_map.png` إلى tiles / deep zoom | `PLANNED` | `PLANNED` | |
+| 27 | أقرب نقطة تجمع مع اتجاه بوصلة | `PLANNED` | `PLANNED` | |
+| 28 | طبقة اتجاه الرياح وأثرها على الغاز والمشاعل | `PLANNED` | `PLANNED` | |
+| 29 | دقة GPS ومؤشر ثقة وتحذير ضعف الإشارة | `PARTIAL` | `PARTIAL` | عرض `±acc` متوفر؛ المؤشر البصري التفصيلي قادم |
+
+### [د] وحدة التصاريح والسلامة
+| # | البند | Android | Web |
+|---|---|---|---|
+| 30–38 | التصاريح، SIMOPS، قوائم ديناميكية، سجل الغاز، QR، طوارئ، JSA، PDF، بنك الاختبار الموسّع | `PLANNED` | `PLANNED` |
+
+### [هـ] البيانات والأمان
+| # | البند | Android | Web | ملاحظات قيد المنصة |
+|---|---|---|---|---|
+| 39 | أدوار (BiometricPrompt/PIN vs WebCrypto PIN) | `PLANNED` | `PLANNED` | |
+| 40 | سجل تدقيق hash chain | `PLANNED` | `PLANNED` | |
+| 41 | مزامنة offline-first بواجهة خادم واحدة | `PLANNED` | `PLANNED` | يتطلب خادماً خارجياً |
+| 42 | تحديث `plant_data.json` عن بُعد بتوقيع | `PLANNED` | `PLANNED` | |
+| 43 | نسخ احتياطي مشفّر (Backup rules / AES-GCM) | `PLANNED` | `PLANNED` | |
+| 44 | R8/Network Config/FileProvider وCSP/SRI/Secret scan | `PLANNED` | `PLANNED` | |
+
+### [ب2] المجسم ثلاثي الأبعاد الحقيقي (GLB)
+| # | البند | Android | Web |
+|---|---|---|---|
+| 15–22 | GLB/Navisworks، LOD+Draco، ربط 169 معدة، raycast، جودة تلقائية، section plane، طبقات/تلوين، جولة محفوظة | `PLANNED` | `PLANNED` |
+
+### [ز] تجربة الاستخدام
+| # | البند | Android | Web |
+|---|---|---|---|
+| 49 | وضع الميدان عالي التباين + أزرار القفازات + تخطيط لوحي متكيف | `PLANNED` | `PLANNED` |
+| 50 | بحث عربي ذكي (همزات/تاء/تشكيل/أرقام) + صوتي | `PARTIAL` | `PARTIAL` | تطبيع الأرقام الهندية متوفر في إدخال المعايرة فقط |
