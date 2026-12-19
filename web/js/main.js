@@ -111,16 +111,27 @@ async function init() {
   });
 
   try {
-    const [plantRes, photosRes, quizRes] = await Promise.all([
+    const [plantRes, photosRes, quizRes, glbMapRes, glbManRes] = await Promise.all([
       fetch('assets/plant_data.json'),
       fetch('assets/photos.json'),
-      fetch('assets/quiz_bank.json').catch(() => null)
+      fetch('assets/quiz_bank.json').catch(() => null),
+      fetch('assets/models/glb_mapping.json').catch(() => null),
+      fetch('assets/models/models_manifest.json').catch(() => null)
     ]);
     const plantData = await plantRes.json();
     const photosData = await photosRes.json();
     if (quizRes && quizRes.ok) {
       const qb = await quizRes.json();
       appState.quizBank = Array.isArray(qb.questions) ? qb.questions : [];
+    }
+    if (glbMapRes && glbMapRes.ok) {
+      const gm = await glbMapRes.json();
+      appState.glbMappings = Array.isArray(gm.mappings) ? gm.mappings : [];
+      appState.eqLayerMap = Object.fromEntries(appState.glbMappings.map(m => [m.eqIndex, m.layer || 'MECHANICAL']));
+    }
+    if (glbManRes && glbManRes.ok) {
+      const man = await glbManRes.json();
+      appState.glbManifest = { availableZones: man.availableZones || 0, totalZones: man.totalZones || 29 };
     }
 
     const report = validateDatasets(plantData, photosData);

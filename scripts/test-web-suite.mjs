@@ -276,3 +276,50 @@ describe('Phase (هـ): Security, Hash Chain, AES-GCM, ECDSA, Sync & Headers', (
   });
 });
 
+describe('Phase (ب2): GLB Engine, 169 Mapping, LOD & Layers', () => {
+  it('validates 169-item glb_mapping.json, models_manifest.json, GLB binary inspection, LOD & layers', async () => {
+    const glb = await import('../web/js/core/glbEngine.js');
+    const mapping = JSON.parse(fs.readFileSync(path.join(rootDir, 'shared', 'models', 'glb_mapping.json'), 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'shared', 'models', 'models_manifest.json'), 'utf8'));
+    assert.equal(mapping.equipmentCount, 169);
+    assert.equal(mapping.mappings.length, 169);
+    assert.equal(manifest.totalZones, 29);
+
+    // Build minimal synthetic binary GLB with Draco extension
+    const jsonText = JSON.stringify({
+      asset: { version: '2.0' },
+      extensionsUsed: ['KHR_draco_mesh_compression'],
+      nodes: [{ name: mapping.mappings[0].nodeName }],
+      meshes: [{ primitives: [{}] }]
+    });
+    const raw = new TextEncoder().encode(jsonText);
+    const pad = (4 - (raw.length % 4)) % 4;
+    const jsonBuf = new Uint8Array(raw.length + pad);
+    jsonBuf.fill(0x20);
+    jsonBuf.set(raw);
+    const total = 12 + 8 + jsonBuf.length;
+    const glbBuf = new Uint8Array(total);
+    const dv = new DataView(glbBuf.buffer);
+    dv.setUint32(0, glb.GLB_MAGIC, true);
+    dv.setUint32(4, 2, true);
+    dv.setUint32(8, total, true);
+    dv.setUint32(12, jsonBuf.length, true);
+    dv.setUint32(16, glb.CHUNK_JSON, true);
+    glbBuf.set(jsonBuf, 20);
+
+    const insp = glb.inspectGlbBuffer(glbBuf, mapping.mappings);
+    assert.equal(insp.valid, true);
+    assert.equal(insp.hasDraco, true);
+    assert.deepEqual(insp.matchedEquipmentIndices, [mapping.mappings[0].eqIndex]);
+
+    assert.equal(glb.detectAutoQualityTier(2, 2), 'LOW');
+    assert.equal(glb.detectAutoQualityTier(8, 8), 'HIGH');
+    assert.equal(glb.selectLodForDistance(100, 'HIGH'), 'lod0');
+    assert.equal(glb.selectLodForDistance(400, 'MEDIUM'), 'lod2');
+    assert.equal(glb.classifyEquipmentLayer('FIRE-01', 'DELUGE'), 'SAFETY');
+    assert.equal(glb.riskColorHex(29, 'H2S'), '#DC2626');
+    assert.equal(glb.permitStatusColorHex('ACTIVE'), '#EA580C');
+  });
+});
+
+

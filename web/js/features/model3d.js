@@ -1,8 +1,20 @@
 // 3D Plant Model interactive section (Item 9)
 import { PlantMath } from '../core/math.js';
-import { appState, esc } from '../store/state.js';
+import {
+  COLOR_MODES,
+  detectAutoQualityTier,
+  DISCIPLINE_LAYERS,
+  inspectGlbBuffer,
+  permitStatusColorHex,
+  QUALITY_TIERS,
+  riskColorHex,
+  worldUnitsToMeters
+} from '../core/glbEngine.js';
+import { appState, esc, savePersisted } from '../store/state.js';
 import { openInterZoneModal, openZoneModal } from '../ui/modals.js';
 import { focusMapZone, setResizeObserver, showToast } from '../ui/shell.js';
+
+let tourTimer = null;
 
 export function render3DSection(root) {
   const cam = appState.cam, vis = appState.vis;
@@ -23,7 +35,12 @@ export function render3DSection(root) {
             ${appState.toolsExpanded ? 'إخفاء الأدوات' : 'الأدوات والطبقات'}
           </button>
         </div>
-        ${appState.toolsExpanded ? `
+        ${appState.toolsExpanded ? (() => {
+          const qTier = QUALITY_TIERS[detectAutoQualityTier()];
+          const vps = appState.selectedZoneId != null
+            ? (appState.savedViewpoints || []).filter(v => v.zoneId === appState.selectedZoneId)
+            : (appState.savedViewpoints || []);
+          return `
           <div class="chip-row">
             ${[
               ['zones', 'المناطق / Zones'], ['equipment', 'المعدات / Equip'], ['labels', 'الأرقام / Labels'],
@@ -34,7 +51,32 @@ export function render3DSection(root) {
             ].map(([k, lbl]) => `<button class="chip-btn m3-vis ${vis[k] ? 'active' : ''}" data-k="${k}" type="button">${lbl}</button>`).join('')}
             ${(appState.measurePoints.length || vis.measureMode) ? `<button id="m3-clear-meas" class="chip-btn" type="button">مسح القياس</button>` : ''}
           </div>
-        ` : ''}
+          <div class="chip-row">
+            ${COLOR_MODES.map(cm => `<button class="chip-btn m3-cm ${vis.colorMode === cm.code ? 'active' : ''}" data-cm="${cm.code}" type="button">${cm.labelAr}</button>`).join('')}
+            <button id="m3-cut-toggle" class="chip-btn ${vis.sectionPlaneEnabled ? 'active' : ''}" type="button">قصّ أفقي / Cut</button>
+            <label class="chip-btn" style="cursor:pointer;">
+              فحص GLB (${appState.glbManifest.availableZones}/${appState.glbManifest.totalZones})
+              <input id="m3-glb-file" type="file" accept=".glb" style="display:none;" />
+            </label>
+            <span class="chip-btn" style="pointer-events:none;font-weight:700;">جودة: ${qTier.labelAr}</span>
+          </div>
+          <div class="chip-row">
+            ${DISCIPLINE_LAYERS.map(ly => `<button class="chip-btn m3-lyr ${vis.disciplineFilter === ly.code ? 'active' : ''}" data-lyr="${ly.code}" type="button">${ly.labelAr}</button>`).join('')}
+          </div>
+          ${vis.sectionPlaneEnabled ? `
+            <div class="chip-row" style="align-items:center;">
+              <span style="font-size:12px;">ارتفاع القصّ: <b id="m3-cut-val">${Number(vis.sectionPlaneY).toFixed(1)} م</b></span>
+              <input id="m3-cut-slider" type="range" min="1" max="20" step="0.5" value="${vis.sectionPlaneY}" style="flex:1;max-width:260px;" />
+            </div>
+          ` : ''}
+          <div class="chip-row" style="align-items:center;">
+            <input id="m3-vp-name" class="input" placeholder="اسم زاوية المشاهدة" style="max-width:160px;min-height:36px;padding:4px 8px;" />
+            <button id="m3-vp-save" class="chip-btn" type="button">حفظ الزاوية</button>
+            <button id="m3-vp-tour" class="chip-btn ${tourTimer ? 'active' : ''}" type="button">${tourTimer ? 'إيقاف الجولة' : `تشغيل الجولة (${vps.length})`}</button>
+            ${vps.map(v => `<button class="chip-btn m3-vp-jump" data-vp="${esc(v.id)}" type="button">${esc(v.name)} (Z${v.zoneId})</button>`).join('')}
+          </div>
+          `;
+        })() : ''}
       </div>
       <div class="canvas-wrap">
         <canvas id="scene3d-canvas"></canvas>
@@ -69,14 +111,27 @@ export function render3DSection(root) {
   );
 
   const draw = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const qTier = QUALITY_TIERS[detectAutoQualityTier()];
+    const dpr = Math.min(window.devicePixelRatio || 1, qTier.dprCap);
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
       canvas.width = w * dpr; canvas.height = h * dpr;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    Scene3DEngine.render3D(ctx, w, h, sceneData, cam, vis, appState.mapImage, appState.measurePoints, appState.hitTargets3D);
+    const colorOverrides = {};
+    if (vis.colorMode === 'RISK') {
+      for (const z of appState.dataset.zones) {
+        colorOverrides[z.id] = riskColorHex(z.id, appState.dataset.hazards?.[String(z.id)]);
+      }
+    } else if (vis.colorMode === 'PERMIT') {
+      for (const z of appState.dataset.zones) {
+        const list = (appState.permits || []).filter(p => p.areaId === z.id);
+        const picked = list.find(p => p.status === 'ACTIVE') || list.find(p => p.status === 'APPROVED') || list.find(p => p.status === 'DRAFT') || list[0];
+        colorOverrides[z.id] = permitStatusColorHex(picked?.status);
+      }
+    }
+    Scene3DEngine.render3D(ctx, w, h, sceneData, cam, vis, appState.mapImage, appState.measurePoints, appState.hitTargets3D, colorOverrides, appState.eqLayerMap);
     const cmp = document.getElementById('m3-compass');
     const crd = document.getElementById('m3-coords');
     const scl = document.getElementById('m3-scale');
@@ -93,9 +148,12 @@ export function render3DSection(root) {
           const a = appState.measurePoints[i - 1], b = appState.measurePoints[i];
           dist += Math.hypot(b[0] - a[0], b[1] - a[1]);
         }
+        const calScale = appState.transform ? Math.hypot(appState.transform.p, appState.transform.q) : null;
+        const meters = worldUnitsToMeters(dist, calScale);
+        const note = calScale ? 'م (معاير)' : 'م (تقديري)';
         mh.textContent = appState.measurePoints.length === 0
-          ? 'المس نقاطاً على الأرض لقياس المسافة والمساحة'
-          : `المسافة: ${dist.toFixed(1)} (نقاط: ${appState.measurePoints.length})`;
+          ? 'المس نقاطاً على الأرض لقياس المسافة بالمتر والمساحة'
+          : `المسافة: ${meters.toFixed(1)} ${note} (نقاط: ${appState.measurePoints.length})`;
       }
     }
   };
@@ -126,6 +184,69 @@ export function render3DSection(root) {
       }
       vis[k] = !vis[k];
       render3DSection(root);
+    };
+  });
+  root.querySelectorAll('.m3-cm').forEach(btn => {
+    btn.onclick = () => { vis.colorMode = btn.dataset.cm; render3DSection(root); };
+  });
+  root.querySelectorAll('.m3-lyr').forEach(btn => {
+    btn.onclick = () => { vis.disciplineFilter = btn.dataset.lyr; render3DSection(root); };
+  });
+  const cutTog = root.querySelector('#m3-cut-toggle');
+  if (cutTog) cutTog.onclick = () => { vis.sectionPlaneEnabled = !vis.sectionPlaneEnabled; render3DSection(root); };
+  const cutSl = root.querySelector('#m3-cut-slider');
+  if (cutSl) cutSl.oninput = () => {
+    vis.sectionPlaneY = Number(cutSl.value);
+    const lbl = root.querySelector('#m3-cut-val');
+    if (lbl) lbl.textContent = `${vis.sectionPlaneY.toFixed(1)} م`;
+    draw();
+  };
+  const glbInput = root.querySelector('#m3-glb-file');
+  if (glbInput) glbInput.onchange = async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const buf = await file.arrayBuffer();
+    const insp = inspectGlbBuffer(buf, appState.glbMappings);
+    if (insp.valid) {
+      const comp = [insp.hasDraco ? 'Draco' : '', insp.hasMeshopt ? 'meshopt' : ''].filter(Boolean).join(' ') || 'غير مضغوط';
+      showToast(`GLB صالح ✓ | عقد: ${insp.nodeNames.length} | مجسمات: ${insp.meshCount} | مرتبط بـ ${insp.matchedEquipmentIndices.length}/169 معدة | ${comp}`);
+    } else {
+      showToast(`GLB غير صالح: ${insp.error}`);
+    }
+  };
+  const vpSave = root.querySelector('#m3-vp-save');
+  if (vpSave) vpSave.onclick = async () => {
+    const zid = appState.selectedZoneId ?? 1;
+    const name = root.querySelector('#m3-vp-name')?.value.trim() || `زاوية ${zid}`;
+    const vp = { id: `vp_${zid}_${Date.now()}`, zoneId: zid, name, th: cam.th, ph: cam.ph, ds: cam.ds, tx: cam.tx, tz: cam.tz, createdAtMs: Date.now() };
+    appState.savedViewpoints = [...(appState.savedViewpoints || []), vp];
+    await savePersisted();
+    showToast(`تم حفظ نقطة المشاهدة للمنطقة ${zid}`);
+    render3DSection(root);
+  };
+  const vpTour = root.querySelector('#m3-vp-tour');
+  if (vpTour) vpTour.onclick = () => {
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; render3DSection(root); return; }
+    const vps = appState.selectedZoneId != null
+      ? (appState.savedViewpoints || []).filter(v => v.zoneId === appState.selectedZoneId)
+      : (appState.savedViewpoints || []);
+    if (vps.length === 0) { showToast('لا توجد نقاط مشاهدة محفوظة للتجول'); return; }
+    let idx = 0;
+    const step = () => {
+      const v = vps[idx % vps.length];
+      Object.assign(cam, { th: v.th, ph: v.ph, ds: v.ds, tx: v.tx, tz: v.tz });
+      draw();
+      showToast(`جولة: ${v.name} (منطقة ${v.zoneId})`);
+      idx++;
+    };
+    step();
+    tourTimer = setInterval(step, 2800);
+    render3DSection(root);
+  };
+  root.querySelectorAll('.m3-vp-jump').forEach(btn => {
+    btn.onclick = () => {
+      const v = (appState.savedViewpoints || []).find(x => x.id === btn.dataset.vp);
+      if (v) { Object.assign(cam, { th: v.th, ph: v.ph, ds: v.ds, tx: v.tx, tz: v.tz }); draw(); }
     };
   });
   if (selZone) {

@@ -99,7 +99,8 @@ fun PtwAppRoot(
     registerVm: RegisterAuditViewModel = hiltViewModel(),
     safetyQuizVm: SafetyQuizViewModel = hiltViewModel(),
     permitsVm: com.example.viewmodel.PermitsSafetyViewModel = hiltViewModel(),
-    securityVm: com.example.viewmodel.SecuritySyncViewModel = hiltViewModel()
+    securityVm: com.example.viewmodel.SecuritySyncViewModel = hiltViewModel(),
+    glbVm: com.example.viewmodel.GlbViewModel = hiltViewModel()
 ) {
     val shellState by shellVm.shellState.collectAsStateWithLifecycle()
     val mapState by mapGpsVm.state.collectAsStateWithLifecycle()
@@ -107,6 +108,7 @@ fun PtwAppRoot(
     val sqState by safetyQuizVm.state.collectAsStateWithLifecycle()
     val permitsState by permitsVm.state.collectAsStateWithLifecycle()
     val securityState by securityVm.state.collectAsStateWithLifecycle()
+    val glbState by glbVm.state.collectAsStateWithLifecycle()
     val pendingDeepLink by deepLinkZoneFlow.collectAsStateWithLifecycle()
 
     val isEnglish = shellState.appLanguage == "en"
@@ -414,7 +416,13 @@ fun PtwAppRoot(
                                     onOpenInterZone = { k -> shellVm.openInterZoneModal(k) },
                                     onOpenPhoto = { albumId, idx -> shellVm.openLightbox(albumId, idx) },
                                     onFocusMap = { z, eq -> shellVm.focusMapZone(z, eq, openModal = false) },
-                                    onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                                    onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                                    glbState = glbState,
+                                    permits = permitsState.permits,
+                                    calibratedMetersPerUnit = mapState.transform?.let { kotlin.math.hypot(it.p, it.q) },
+                                    onInspectGlbBytes = { glbVm.inspectGlbBytes(it) },
+                                    onSaveViewpoint = { zid, name, c -> glbVm.saveViewpoint(zid, name, c.th, c.ph, c.ds, c.tx, c.tz) },
+                                    onDeleteViewpoint = { id -> glbVm.deleteViewpoint(id) }
                                 )
                                 AppSection.MAP_GPS -> Map2DScreen(
                                     dataset = ds,

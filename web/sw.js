@@ -1,5 +1,5 @@
 // Offline-first Service Worker for DGS ZME PTW Web PWA (Item 47)
-const CACHE_VERSION = 'dgs-zme-ptw-v3';
+const CACHE_VERSION = 'dgs-zme-ptw-v4';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const DATA_CACHE = `${CACHE_VERSION}-data`;
 const PHOTO_CACHE = `${CACHE_VERSION}-photos`;
@@ -26,6 +26,7 @@ const SHELL_ASSETS = [
   './js/core/qrEncoder.js',
   './js/core/pdfReport.js',
   './js/core/security.js',
+  './js/core/glbEngine.js',
   './js/store/db.js',
   './js/store/state.js',
   './js/ui/shell.js',

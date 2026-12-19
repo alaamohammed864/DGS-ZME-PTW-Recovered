@@ -93,9 +93,16 @@
 | 44 | R8 / Network Config / FileProvider / CSP / SRI | `DONE` | `DONE` | Android: `proguard-rules.pro` وتفعيل `isMinifyEnabled`/`isShrinkResources` في `release` + `network_security_config.xml` (منع HTTP غير المشفّر) + مراجعة `file_paths.xml`. Web: ترويسات CSP وHSTS و`Permissions-Policy` في `vercel.json` + مولّد `scripts/generate-sri.mjs` و`web/sri-manifest.json` وسمات `integrity="sha384-..."` في `web/index.html` |
 
 ### [ب2] المجسم ثلاثي الأبعاد الحقيقي (GLB)
-| # | البند | Android | Web |
-|---|---|---|---|
-| 15–22 | GLB/Navisworks، LOD+Draco، ربط 169 معدة، raycast، جودة تلقائية، section plane، طبقات/تلوين، جولة محفوظة | `PLANNED` | `PLANNED` |
+| # | البند | Android | Web | ملاحظات / قيد المنصة |
+|---|---|---|---|---|
+| 15 | بنية GLB + إبقاء المحرك الحالي وضعاً خفيفاً | `PARTIAL` | `PARTIAL` | المحرك الخفيف التفاعلي يعمل بكامل ميزاته + فاحص حاويات `glTF 2.0 (.glb)` حقيقي (`GlbEngine.kt`/`glbEngine.js`)؛ العرض الشبكي الكامل بـ SceneView/Three.js `GLTFLoader` مهيأ وينتظر رفع ملفات `.glb` من Navisworks |
+| 16 | تحميل GLB لكل منطقة عند الطلب مع LOD وDraco/meshopt | `PARTIAL` | `PARTIAL` | بيان `shared/models/models_manifest.json` (`29` منطقة، `lod0`/`lod1`/`lod2`) + اختيار LOD حسب المسافة والجودة وكشف ضغط `KHR_draco_mesh_compression`/`EXT_meshopt_compression`؛ `availableZones: 0` حتى رفع النماذج |
+| 17 | ربط عقد GLB بوسوم المعدات الـ169 عبر mapping مشترك | `DONE` | `DONE` | مولّد `scripts/generate-glb-mapping.mjs` وملف `shared/models/glb_mapping.json` المزامَن للمنصتين يغطي **169/169** معدة بأسماء عقد موحّدة وبدائل وتخصص كل معدة |
+| 18 | اختيار المعدة بالنقر (raycast) يفتح بطاقتها | `DONE` | `DONE` | يعمل على المحرك ثلاثي الأبعاد الحالي + دالة `matchNodeToEquipment` تربط عقد GLB المستوردة ببطاقة المعدة |
+| 19 | اختيار الجودة تلقائياً حسب إمكانات الجهاز | `DONE` | `DONE` | Android: `ActivityManager.memoryClass`/`isLowRamDevice`/عدد الأنوية. Web: `deviceMemory`/`hardwareConcurrency` → ضبط `LOW`/`MEDIUM`/`HIGH` وسقف DPR وLOD تلقائياً |
+| 20 | مستوى قصّ أفقي (section plane) وقياس بالمتر | `DONE` | `DONE` | شريط قصّ أفقي (`1–20 م`) يقصّ المجسمات والخطوط العلوية فورياً + قياس بالمتر الحقيقي باستخدام مقياس Helmert المعاير (وموسوم «تقديري» قبل المعايرة) |
+| 21 | طبقات (أنابيب، كهرباء، سلامة، ميكانيك) وتلوين بالمخاطر/التصريح | `DONE` | `DONE` | تصفية فورية للتخصصات الـ4 + أوضاع تلوين (`CAD` / `RISK` / `PERMIT`) مرتبطة مباشرة بمخاطر `plant_data.json` وحالة التصاريح النشطة |
+| 22 | جولة بنقاط مشاهدة محفوظة لكل منطقة | `DONE` | `DONE` | حفظ زوايا الكاميرا لكل منطقة في Room وIndexedDB مع تشغيل جولة تلقائية متتابعة وحذف النقاط |
 
 ### [ز] تجربة الاستخدام
 | # | البند | Android | Web |

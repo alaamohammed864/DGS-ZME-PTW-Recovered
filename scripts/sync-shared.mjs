@@ -19,6 +19,8 @@ const SYNC_ENTRIES = [
   'photos.json',
   'quiz_bank.json',
   'plant_map.png',
+  'models/glb_mapping.json',
+  'models/models_manifest.json',
   'photos'
 ];
 

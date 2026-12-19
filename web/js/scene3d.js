@@ -487,7 +487,7 @@
     ctx.restore();
   }
 
-  function render3D(ctx, width, height, scene, cam, vis, mapImage, measurePoints, hitTargetsOut) {
+  function render3D(ctx, width, height, scene, cam, vis, mapImage, measurePoints, hitTargetsOut, zoneColorOverrides, eqLayerMap) {
     hitTargetsOut.length = 0;
     if (width <= 10 || height <= 10) return;
     const proj = createProjection(cam, width, height);
@@ -535,7 +535,10 @@
         ctx.beginPath();
         p2d.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
         ctx.closePath();
-        ctx.fillStyle = hexAlpha(f.color, f.alpha);
+        const zoneCol = (vis.colorMode && vis.colorMode !== 'CAD' && zoneColorOverrides && zoneColorOverrides[f.zoneId])
+          ? zoneColorOverrides[f.zoneId]
+          : f.color;
+        ctx.fillStyle = hexAlpha(zoneCol, (vis.colorMode && vis.colorMode !== 'CAD') ? 0.50 : f.alpha);
         ctx.fill();
         if (f.stroke) {
           ctx.strokeStyle = f.stroke;
@@ -552,6 +555,11 @@
       if (f.layer === 2 && !vis.photoStructs) continue;
       if (f.layer === 3 && !vis.pipes) continue;
       if (f.layer === 4 && !vis.proposed) continue;
+      if (vis.disciplineFilter && vis.disciplineFilter !== 'ALL' && f.layer === 1 && eqLayerMap) {
+        const lyr = eqLayerMap[f.eqIndex] || 'MECHANICAL';
+        if (lyr !== vis.disciplineFilter) continue;
+      }
+      if (vis.sectionPlaneEnabled && f.pts.some(p => p[1] > (vis.sectionPlaneY ?? 8))) continue;
       const p2d = f.pts.map(p => proj.project(p));
       if (p2d.some(p => !p)) continue;
       let sx = 0, sy = 0, sd = 0;
@@ -568,6 +576,7 @@
       if (l.layer === 1 && !vis.equipment) continue;
       if (l.layer === 2 && !vis.photoStructs) continue;
       if (l.layer === 4 && !vis.proposed) continue;
+      if (vis.sectionPlaneEnabled && (l.a[1] > (vis.sectionPlaneY ?? 8) || l.b[1] > (vis.sectionPlaneY ?? 8))) continue;
       const a = proj.project(l.a), b = proj.project(l.b);
       if (!a || !b) continue;
       draws.push({ depth: (a[2] + b[2]) / 2, line: l, a, b });
@@ -579,7 +588,10 @@
         ctx.beginPath();
         d.p2d.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
         ctx.closePath();
-        ctx.fillStyle = shadeColor(d.face.color, d.face.shade, d.face.alpha);
+        const fCol = (vis.colorMode && vis.colorMode !== 'CAD' && d.face.layer === 1 && zoneColorOverrides && zoneColorOverrides[d.face.zoneId])
+          ? zoneColorOverrides[d.face.zoneId]
+          : d.face.color;
+        ctx.fillStyle = shadeColor(fCol, d.face.shade, d.face.alpha);
         ctx.fill();
         if (d.face.layer === 1) {
           ctx.strokeStyle = 'rgba(0,0,0,0.16)';

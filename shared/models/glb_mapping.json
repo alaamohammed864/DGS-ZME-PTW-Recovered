@@ -1,0 +1,2505 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedFrom": "shared/plant_data.json",
+  "equipmentCount": 169,
+  "layers": [
+    "MECHANICAL",
+    "PIPING",
+    "ELECTRICAL",
+    "SAFETY"
+  ],
+  "mappings": [
+    {
+      "eqIndex": 0,
+      "pos": "030",
+      "tag": "345700PS002 A/B",
+      "areaId": 1,
+      "layer": "PIPING",
+      "nodeName": "Z01_POS030_345700PS002_A_B",
+      "aliases": [
+        "Z01_POS030_345700PS002_A_B",
+        "345700PS002 A/B",
+        "345700PS002_A/B",
+        "345700PS002AB",
+        "POS_030",
+        "EQ_0"
+      ]
+    },
+    {
+      "eqIndex": 1,
+      "pos": "031",
+      "tag": "345700PS003 A/B",
+      "areaId": 1,
+      "layer": "PIPING",
+      "nodeName": "Z01_POS031_345700PS003_A_B",
+      "aliases": [
+        "Z01_POS031_345700PS003_A_B",
+        "345700PS003 A/B",
+        "345700PS003_A/B",
+        "345700PS003AB",
+        "POS_031",
+        "EQ_1"
+      ]
+    },
+    {
+      "eqIndex": 2,
+      "pos": "032",
+      "tag": "345700PS004 A/B",
+      "areaId": 1,
+      "layer": "PIPING",
+      "nodeName": "Z01_POS032_345700PS004_A_B",
+      "aliases": [
+        "Z01_POS032_345700PS004_A_B",
+        "345700PS004 A/B",
+        "345700PS004_A/B",
+        "345700PS004AB",
+        "POS_032",
+        "EQ_2"
+      ]
+    },
+    {
+      "eqIndex": 3,
+      "pos": "140",
+      "tag": "345700TP002",
+      "areaId": 1,
+      "layer": "PIPING",
+      "nodeName": "Z01_POS140_345700TP002",
+      "aliases": [
+        "Z01_POS140_345700TP002",
+        "345700TP002",
+        "POS_140",
+        "EQ_3"
+      ]
+    },
+    {
+      "eqIndex": 4,
+      "pos": "141",
+      "tag": "345700TP003",
+      "areaId": 1,
+      "layer": "SAFETY",
+      "nodeName": "Z01_POS141_345700TP003",
+      "aliases": [
+        "Z01_POS141_345700TP003",
+        "345700TP003",
+        "POS_141",
+        "EQ_4"
+      ]
+    },
+    {
+      "eqIndex": 5,
+      "pos": "142",
+      "tag": "345700TP004",
+      "areaId": 1,
+      "layer": "PIPING",
+      "nodeName": "Z01_POS142_345700TP004",
+      "aliases": [
+        "Z01_POS142_345700TP004",
+        "345700TP004",
+        "POS_142",
+        "EQ_5"
+      ]
+    },
+    {
+      "eqIndex": 6,
+      "pos": "035",
+      "tag": "347300PA001 A/B",
+      "areaId": 6,
+      "layer": "SAFETY",
+      "nodeName": "Z06_POS035_347300PA001_A_B",
+      "aliases": [
+        "Z06_POS035_347300PA001_A_B",
+        "347300PA001 A/B",
+        "347300PA001_A/B",
+        "347300PA001AB",
+        "POS_035",
+        "EQ_6"
+      ]
+    },
+    {
+      "eqIndex": 7,
+      "pos": "036",
+      "tag": "347300PA002 A/B",
+      "areaId": 6,
+      "layer": "SAFETY",
+      "nodeName": "Z06_POS036_347300PA002_A_B",
+      "aliases": [
+        "Z06_POS036_347300PA002_A_B",
+        "347300PA002 A/B",
+        "347300PA002_A/B",
+        "347300PA002AB",
+        "POS_036",
+        "EQ_7"
+      ]
+    },
+    {
+      "eqIndex": 8,
+      "pos": "037",
+      "tag": "347300PA003 A/B/C",
+      "areaId": 6,
+      "layer": "SAFETY",
+      "nodeName": "Z06_POS037_347300PA003_A_B_C",
+      "aliases": [
+        "Z06_POS037_347300PA003_A_B_C",
+        "347300PA003 A/B/C",
+        "347300PA003_A/B/C",
+        "347300PA003ABC",
+        "POS_037",
+        "EQ_8"
+      ]
+    },
+    {
+      "eqIndex": 9,
+      "pos": "048",
+      "tag": "347300TA001 A B",
+      "areaId": 6,
+      "layer": "SAFETY",
+      "nodeName": "Z06_POS048_347300TA001_A_B",
+      "aliases": [
+        "Z06_POS048_347300TA001_A_B",
+        "347300TA001 A B",
+        "347300TA001_A_B",
+        "347300TA001AB",
+        "POS_048",
+        "EQ_9"
+      ]
+    },
+    {
+      "eqIndex": 10,
+      "pos": "018",
+      "tag": "344300PA001 A B",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS018_344300PA001_A_B",
+      "aliases": [
+        "Z07_POS018_344300PA001_A_B",
+        "344300PA001 A B",
+        "344300PA001_A_B",
+        "344300PA001AB",
+        "POS_018",
+        "EQ_10"
+      ]
+    },
+    {
+      "eqIndex": 11,
+      "pos": "025",
+      "tag": "345400PS002 A B",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS025_345400PS002_A_B",
+      "aliases": [
+        "Z07_POS025_345400PS002_A_B",
+        "345400PS002 A B",
+        "345400PS002_A_B",
+        "345400PS002AB",
+        "POS_025",
+        "EQ_11"
+      ]
+    },
+    {
+      "eqIndex": 12,
+      "pos": "027",
+      "tag": "345500PH001 A B",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS027_345500PH001_A_B",
+      "aliases": [
+        "Z07_POS027_345500PH001_A_B",
+        "345500PH001 A B",
+        "345500PH001_A_B",
+        "345500PH001AB",
+        "POS_027",
+        "EQ_12"
+      ]
+    },
+    {
+      "eqIndex": 13,
+      "pos": "034",
+      "tag": "345700PS007 A B",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS034_345700PS007_A_B",
+      "aliases": [
+        "Z07_POS034_345700PS007_A_B",
+        "345700PS007 A B",
+        "345700PS007_A_B",
+        "345700PS007AB",
+        "POS_034",
+        "EQ_13"
+      ]
+    },
+    {
+      "eqIndex": 14,
+      "pos": "075",
+      "tag": "344300VA001",
+      "areaId": 7,
+      "layer": "MECHANICAL",
+      "nodeName": "Z07_POS075_344300VA001",
+      "aliases": [
+        "Z07_POS075_344300VA001",
+        "344300VA001",
+        "POS_075",
+        "EQ_14"
+      ]
+    },
+    {
+      "eqIndex": 15,
+      "pos": "079",
+      "tag": "345500VA001",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS079_345500VA001",
+      "aliases": [
+        "Z07_POS079_345500VA001",
+        "345500VA001",
+        "POS_079",
+        "EQ_15"
+      ]
+    },
+    {
+      "eqIndex": 16,
+      "pos": "102",
+      "tag": "344300CL001 A/B",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS102_344300CL001_A_B",
+      "aliases": [
+        "Z07_POS102_344300CL001_A_B",
+        "344300CL001 A/B",
+        "344300CL001_A/B",
+        "344300CL001AB",
+        "POS_102",
+        "EQ_16"
+      ]
+    },
+    {
+      "eqIndex": 17,
+      "pos": "103",
+      "tag": "344300CQ001 A/B",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS103_344300CQ001_A_B",
+      "aliases": [
+        "Z07_POS103_344300CQ001_A_B",
+        "344300CQ001 A/B",
+        "344300CQ001_A/B",
+        "344300CQ001AB",
+        "POS_103",
+        "EQ_17"
+      ]
+    },
+    {
+      "eqIndex": 18,
+      "pos": "133",
+      "tag": "345700TP007",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS133_345700TP007",
+      "aliases": [
+        "Z07_POS133_345700TP007",
+        "345700TP007",
+        "POS_133",
+        "EQ_18"
+      ]
+    },
+    {
+      "eqIndex": 19,
+      "pos": "137",
+      "tag": "345400VW002",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS137_345400VW002",
+      "aliases": [
+        "Z07_POS137_345400VW002",
+        "345400VW002",
+        "POS_137",
+        "EQ_19"
+      ]
+    },
+    {
+      "eqIndex": 20,
+      "pos": "144",
+      "tag": "345700XX001",
+      "areaId": 7,
+      "layer": "PIPING",
+      "nodeName": "Z07_POS144_345700XX001",
+      "aliases": [
+        "Z07_POS144_345700XX001",
+        "345700XX001",
+        "POS_144",
+        "EQ_20"
+      ]
+    },
+    {
+      "eqIndex": 21,
+      "pos": "104",
+      "tag": "345100CY001 A B C",
+      "areaId": 9,
+      "layer": "PIPING",
+      "nodeName": "Z09_POS104_345100CY001_A_B_C",
+      "aliases": [
+        "Z09_POS104_345100CY001_A_B_C",
+        "345100CY001 A B C",
+        "345100CY001_A_B_C",
+        "345100CY001ABC",
+        "POS_104",
+        "EQ_21"
+      ]
+    },
+    {
+      "eqIndex": 22,
+      "pos": "105",
+      "tag": "345100CY002 A B C D",
+      "areaId": 9,
+      "layer": "PIPING",
+      "nodeName": "Z09_POS105_345100CY002_A_B_C_D",
+      "aliases": [
+        "Z09_POS105_345100CY002_A_B_C_D",
+        "345100CY002 A B C D",
+        "345100CY002_A_B_C_D",
+        "345100CY002ABCD",
+        "POS_105",
+        "EQ_22"
+      ]
+    },
+    {
+      "eqIndex": 23,
+      "pos": "125",
+      "tag": "345551XX001",
+      "areaId": 9,
+      "layer": "MECHANICAL",
+      "nodeName": "Z09_POS125_345551XX001",
+      "aliases": [
+        "Z09_POS125_345551XX001",
+        "345551XX001",
+        "POS_125",
+        "EQ_23"
+      ]
+    },
+    {
+      "eqIndex": 24,
+      "pos": "126",
+      "tag": "345552XX001",
+      "areaId": 9,
+      "layer": "MECHANICAL",
+      "nodeName": "Z09_POS126_345552XX001",
+      "aliases": [
+        "Z09_POS126_345552XX001",
+        "345552XX001",
+        "POS_126",
+        "EQ_24"
+      ]
+    },
+    {
+      "eqIndex": 25,
+      "pos": "127",
+      "tag": "345553XX001",
+      "areaId": 9,
+      "layer": "MECHANICAL",
+      "nodeName": "Z09_POS127_345553XX001",
+      "aliases": [
+        "Z09_POS127_345553XX001",
+        "345553XX001",
+        "POS_127",
+        "EQ_25"
+      ]
+    },
+    {
+      "eqIndex": 26,
+      "pos": "128",
+      "tag": "345554XX001",
+      "areaId": 9,
+      "layer": "MECHANICAL",
+      "nodeName": "Z09_POS128_345554XX001",
+      "aliases": [
+        "Z09_POS128_345554XX001",
+        "345554XX001",
+        "POS_128",
+        "EQ_26"
+      ]
+    },
+    {
+      "eqIndex": 27,
+      "pos": "028",
+      "tag": "345550PA001 A/B/C/D/E",
+      "areaId": 10,
+      "layer": "PIPING",
+      "nodeName": "Z10_POS028_345550PA001_A_B_C_D_E",
+      "aliases": [
+        "Z10_POS028_345550PA001_A_B_C_D_E",
+        "345550PA001 A/B/C/D/E",
+        "345550PA001_A/B/C/D/E",
+        "345550PA001ABCDE",
+        "POS_028",
+        "EQ_27"
+      ]
+    },
+    {
+      "eqIndex": 28,
+      "pos": "047",
+      "tag": "345550TA001 A/B",
+      "areaId": 10,
+      "layer": "MECHANICAL",
+      "nodeName": "Z10_POS047_345550TA001_A_B",
+      "aliases": [
+        "Z10_POS047_345550TA001_A_B",
+        "345550TA001 A/B",
+        "345550TA001_A/B",
+        "345550TA001AB",
+        "POS_047",
+        "EQ_28"
+      ]
+    },
+    {
+      "eqIndex": 29,
+      "pos": "118",
+      "tag": "345100XX001",
+      "areaId": 10,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z10_POS118_345100XX001",
+      "aliases": [
+        "Z10_POS118_345100XX001",
+        "345100XX001",
+        "POS_118",
+        "EQ_29"
+      ]
+    },
+    {
+      "eqIndex": 30,
+      "pos": "119",
+      "tag": "345100XX002",
+      "areaId": 10,
+      "layer": "MECHANICAL",
+      "nodeName": "Z10_POS119_345100XX002",
+      "aliases": [
+        "Z10_POS119_345100XX002",
+        "345100XX002",
+        "POS_119",
+        "EQ_30"
+      ]
+    },
+    {
+      "eqIndex": 31,
+      "pos": "120",
+      "tag": "345100XX003",
+      "areaId": 10,
+      "layer": "MECHANICAL",
+      "nodeName": "Z10_POS120_345100XX003",
+      "aliases": [
+        "Z10_POS120_345100XX003",
+        "345100XX003",
+        "POS_120",
+        "EQ_31"
+      ]
+    },
+    {
+      "eqIndex": 32,
+      "pos": "152",
+      "tag": "2510341200XX005",
+      "areaId": 10,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z10_POS152_2510341200XX005",
+      "aliases": [
+        "Z10_POS152_2510341200XX005",
+        "2510341200XX005",
+        "POS_152",
+        "EQ_32"
+      ]
+    },
+    {
+      "eqIndex": 33,
+      "pos": "153",
+      "tag": "2510345550XX001",
+      "areaId": 10,
+      "layer": "PIPING",
+      "nodeName": "Z10_POS153_2510345550XX001",
+      "aliases": [
+        "Z10_POS153_2510345550XX001",
+        "2510345550XX001",
+        "POS_153",
+        "EQ_33"
+      ]
+    },
+    {
+      "eqIndex": 34,
+      "pos": "154",
+      "tag": "2510345550XX002",
+      "areaId": 10,
+      "layer": "PIPING",
+      "nodeName": "Z10_POS154_2510345550XX002",
+      "aliases": [
+        "Z10_POS154_2510345550XX002",
+        "2510345550XX002",
+        "POS_154",
+        "EQ_34"
+      ]
+    },
+    {
+      "eqIndex": 35,
+      "pos": "019",
+      "tag": "345100PA001 A/B/C/D/E/F",
+      "areaId": 12,
+      "layer": "PIPING",
+      "nodeName": "Z12_POS019_345100PA001_A_B_C_D_E_F",
+      "aliases": [
+        "Z12_POS019_345100PA001_A_B_C_D_E_F",
+        "345100PA001 A/B/C/D/E/F",
+        "345100PA001_A/B/C/D/E/F",
+        "345100PA001ABCDEF",
+        "POS_019",
+        "EQ_35"
+      ]
+    },
+    {
+      "eqIndex": 36,
+      "pos": "020",
+      "tag": "345100PA002 A/B/C/D/E/F",
+      "areaId": 12,
+      "layer": "PIPING",
+      "nodeName": "Z12_POS020_345100PA002_A_B_C_D_E_F",
+      "aliases": [
+        "Z12_POS020_345100PA002_A_B_C_D_E_F",
+        "345100PA002 A/B/C/D/E/F",
+        "345100PA002_A/B/C/D/E/F",
+        "345100PA002ABCDEF",
+        "POS_020",
+        "EQ_36"
+      ]
+    },
+    {
+      "eqIndex": 37,
+      "pos": "026",
+      "tag": "345400PS003 A B",
+      "areaId": 13,
+      "layer": "PIPING",
+      "nodeName": "Z13_POS026_345400PS003_A_B",
+      "aliases": [
+        "Z13_POS026_345400PS003_A_B",
+        "345400PS003 A B",
+        "345400PS003_A_B",
+        "345400PS003AB",
+        "POS_026",
+        "EQ_37"
+      ]
+    },
+    {
+      "eqIndex": 38,
+      "pos": "138",
+      "tag": "345400VW003",
+      "areaId": 13,
+      "layer": "PIPING",
+      "nodeName": "Z13_POS138_345400VW003",
+      "aliases": [
+        "Z13_POS138_345400VW003",
+        "345400VW003",
+        "POS_138",
+        "EQ_38"
+      ]
+    },
+    {
+      "eqIndex": 39,
+      "pos": "155",
+      "tag": "2510345100XX004",
+      "areaId": 13,
+      "layer": "MECHANICAL",
+      "nodeName": "Z13_POS155_2510345100XX004",
+      "aliases": [
+        "Z13_POS155_2510345100XX004",
+        "2510345100XX004",
+        "POS_155",
+        "EQ_39"
+      ]
+    },
+    {
+      "eqIndex": 40,
+      "pos": "156",
+      "tag": "2510345100XX006",
+      "areaId": 13,
+      "layer": "PIPING",
+      "nodeName": "Z13_POS156_2510345100XX006",
+      "aliases": [
+        "Z13_POS156_2510345100XX006",
+        "2510345100XX006",
+        "POS_156",
+        "EQ_40"
+      ]
+    },
+    {
+      "eqIndex": 41,
+      "pos": "157",
+      "tag": "2510345100XX005",
+      "areaId": 13,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z13_POS157_2510345100XX005",
+      "aliases": [
+        "Z13_POS157_2510345100XX005",
+        "2510345100XX005",
+        "POS_157",
+        "EQ_41"
+      ]
+    },
+    {
+      "eqIndex": 42,
+      "pos": "160",
+      "tag": "251034300XX003",
+      "areaId": 13,
+      "layer": "SAFETY",
+      "nodeName": "Z13_POS160_251034300XX003",
+      "aliases": [
+        "Z13_POS160_251034300XX003",
+        "251034300XX003",
+        "POS_160",
+        "EQ_42"
+      ]
+    },
+    {
+      "eqIndex": 43,
+      "pos": "044",
+      "tag": "345100TA001 A/B",
+      "areaId": 14,
+      "layer": "MECHANICAL",
+      "nodeName": "Z14_POS044_345100TA001_A_B",
+      "aliases": [
+        "Z14_POS044_345100TA001_A_B",
+        "345100TA001 A/B",
+        "345100TA001_A/B",
+        "345100TA001AB",
+        "POS_044",
+        "EQ_43"
+      ]
+    },
+    {
+      "eqIndex": 44,
+      "pos": "117",
+      "tag": "344800XX001/002",
+      "areaId": 16,
+      "layer": "SAFETY",
+      "nodeName": "Z16_POS117_344800XX001_002",
+      "aliases": [
+        "Z16_POS117_344800XX001_002",
+        "344800XX001/002",
+        "344800XX001002",
+        "POS_117",
+        "EQ_44"
+      ]
+    },
+    {
+      "eqIndex": 45,
+      "pos": "147",
+      "tag": "343600FM001 (BY OTHERS)",
+      "areaId": 16,
+      "layer": "SAFETY",
+      "nodeName": "Z16_POS147_343600FM001_BY_OTHERS",
+      "aliases": [
+        "Z16_POS147_343600FM001_BY_OTHERS",
+        "343600FM001 (BY OTHERS)",
+        "343600FM001_(BY_OTHERS)",
+        "343600FM001BYOTHERS",
+        "POS_147",
+        "EQ_45"
+      ]
+    },
+    {
+      "eqIndex": 46,
+      "pos": "148",
+      "tag": "343600SH001 (BY OTHERS)",
+      "areaId": 16,
+      "layer": "PIPING",
+      "nodeName": "Z16_POS148_343600SH001_BY_OTHERS",
+      "aliases": [
+        "Z16_POS148_343600SH001_BY_OTHERS",
+        "343600SH001 (BY OTHERS)",
+        "343600SH001_(BY_OTHERS)",
+        "343600SH001BYOTHERS",
+        "POS_148",
+        "EQ_46"
+      ]
+    },
+    {
+      "eqIndex": 47,
+      "pos": "149",
+      "tag": "343600FM002 (BY OTHERS)",
+      "areaId": 16,
+      "layer": "SAFETY",
+      "nodeName": "Z16_POS149_343600FM002_BY_OTHERS",
+      "aliases": [
+        "Z16_POS149_343600FM002_BY_OTHERS",
+        "343600FM002 (BY OTHERS)",
+        "343600FM002_(BY_OTHERS)",
+        "343600FM002BYOTHERS",
+        "POS_149",
+        "EQ_47"
+      ]
+    },
+    {
+      "eqIndex": 48,
+      "pos": "001",
+      "tag": "342101PA001 A B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS001_342101PA001_A_B",
+      "aliases": [
+        "Z17_POS001_342101PA001_A_B",
+        "342101PA001 A B",
+        "342101PA001_A_B",
+        "342101PA001AB",
+        "POS_001",
+        "EQ_48"
+      ]
+    },
+    {
+      "eqIndex": 49,
+      "pos": "002",
+      "tag": "342102PA001 A/B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS002_342102PA001_A_B",
+      "aliases": [
+        "Z17_POS002_342102PA001_A_B",
+        "342102PA001 A/B",
+        "342102PA001_A/B",
+        "342102PA001AB",
+        "POS_002",
+        "EQ_49"
+      ]
+    },
+    {
+      "eqIndex": 50,
+      "pos": "003",
+      "tag": "342103PA001 A/B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS003_342103PA001_A_B",
+      "aliases": [
+        "Z17_POS003_342103PA001_A_B",
+        "342103PA001 A/B",
+        "342103PA001_A/B",
+        "342103PA001AB",
+        "POS_003",
+        "EQ_50"
+      ]
+    },
+    {
+      "eqIndex": 51,
+      "pos": "004",
+      "tag": "342104PA001 A/B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS004_342104PA001_A_B",
+      "aliases": [
+        "Z17_POS004_342104PA001_A_B",
+        "342104PA001 A/B",
+        "342104PA001_A/B",
+        "342104PA001AB",
+        "POS_004",
+        "EQ_51"
+      ]
+    },
+    {
+      "eqIndex": 52,
+      "pos": "005",
+      "tag": "342101PA002 A/B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS005_342101PA002_A_B",
+      "aliases": [
+        "Z17_POS005_342101PA002_A_B",
+        "342101PA002 A/B",
+        "342101PA002_A/B",
+        "342101PA002AB",
+        "POS_005",
+        "EQ_52"
+      ]
+    },
+    {
+      "eqIndex": 53,
+      "pos": "006",
+      "tag": "342102PA002 A/B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS006_342102PA002_A_B",
+      "aliases": [
+        "Z17_POS006_342102PA002_A_B",
+        "342102PA002 A/B",
+        "342102PA002_A/B",
+        "342102PA002AB",
+        "POS_006",
+        "EQ_53"
+      ]
+    },
+    {
+      "eqIndex": 54,
+      "pos": "007",
+      "tag": "342103PA002 A/B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS007_342103PA002_A_B",
+      "aliases": [
+        "Z17_POS007_342103PA002_A_B",
+        "342103PA002 A/B",
+        "342103PA002_A/B",
+        "342103PA002AB",
+        "POS_007",
+        "EQ_54"
+      ]
+    },
+    {
+      "eqIndex": 55,
+      "pos": "008",
+      "tag": "342104PA002 A B",
+      "areaId": 17,
+      "layer": "PIPING",
+      "nodeName": "Z17_POS008_342104PA002_A_B",
+      "aliases": [
+        "Z17_POS008_342104PA002_A_B",
+        "342104PA002 A B",
+        "342104PA002_A_B",
+        "342104PA002AB",
+        "POS_008",
+        "EQ_55"
+      ]
+    },
+    {
+      "eqIndex": 56,
+      "pos": "049",
+      "tag": "342001VS001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS049_342001VS001",
+      "aliases": [
+        "Z17_POS049_342001VS001",
+        "342001VS001",
+        "POS_049",
+        "EQ_56"
+      ]
+    },
+    {
+      "eqIndex": 57,
+      "pos": "050",
+      "tag": "342002VS001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS050_342002VS001",
+      "aliases": [
+        "Z17_POS050_342002VS001",
+        "342002VS001",
+        "POS_050",
+        "EQ_57"
+      ]
+    },
+    {
+      "eqIndex": 58,
+      "pos": "051",
+      "tag": "342003VS001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS051_342003VS001",
+      "aliases": [
+        "Z17_POS051_342003VS001",
+        "342003VS001",
+        "POS_051",
+        "EQ_58"
+      ]
+    },
+    {
+      "eqIndex": 59,
+      "pos": "052",
+      "tag": "342004VS001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS052_342004VS001",
+      "aliases": [
+        "Z17_POS052_342004VS001",
+        "342004VS001",
+        "POS_052",
+        "EQ_59"
+      ]
+    },
+    {
+      "eqIndex": 60,
+      "pos": "053",
+      "tag": "342001VS002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS053_342001VS002",
+      "aliases": [
+        "Z17_POS053_342001VS002",
+        "342001VS002",
+        "POS_053",
+        "EQ_60"
+      ]
+    },
+    {
+      "eqIndex": 61,
+      "pos": "054",
+      "tag": "342002VS002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS054_342002VS002",
+      "aliases": [
+        "Z17_POS054_342002VS002",
+        "342002VS002",
+        "POS_054",
+        "EQ_61"
+      ]
+    },
+    {
+      "eqIndex": 62,
+      "pos": "055",
+      "tag": "342003VS002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS055_342003VS002",
+      "aliases": [
+        "Z17_POS055_342003VS002",
+        "342003VS002",
+        "POS_055",
+        "EQ_62"
+      ]
+    },
+    {
+      "eqIndex": 63,
+      "pos": "056",
+      "tag": "342004VS002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS056_342004VS002",
+      "aliases": [
+        "Z17_POS056_342004VS002",
+        "342004VS002",
+        "POS_056",
+        "EQ_63"
+      ]
+    },
+    {
+      "eqIndex": 64,
+      "pos": "060",
+      "tag": "342000VP001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS060_342000VP001",
+      "aliases": [
+        "Z17_POS060_342000VP001",
+        "342000VP001",
+        "POS_060",
+        "EQ_64"
+      ]
+    },
+    {
+      "eqIndex": 65,
+      "pos": "061",
+      "tag": "342101VU001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS061_342101VU001",
+      "aliases": [
+        "Z17_POS061_342101VU001",
+        "342101VU001",
+        "POS_061",
+        "EQ_65"
+      ]
+    },
+    {
+      "eqIndex": 66,
+      "pos": "062",
+      "tag": "342102VU001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS062_342102VU001",
+      "aliases": [
+        "Z17_POS062_342102VU001",
+        "342102VU001",
+        "POS_062",
+        "EQ_66"
+      ]
+    },
+    {
+      "eqIndex": 67,
+      "pos": "063",
+      "tag": "342103VU001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS063_342103VU001",
+      "aliases": [
+        "Z17_POS063_342103VU001",
+        "342103VU001",
+        "POS_063",
+        "EQ_67"
+      ]
+    },
+    {
+      "eqIndex": 68,
+      "pos": "064",
+      "tag": "342104VU001",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS064_342104VU001",
+      "aliases": [
+        "Z17_POS064_342104VU001",
+        "342104VU001",
+        "POS_064",
+        "EQ_68"
+      ]
+    },
+    {
+      "eqIndex": 69,
+      "pos": "065",
+      "tag": "342101VU002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS065_342101VU002",
+      "aliases": [
+        "Z17_POS065_342101VU002",
+        "342101VU002",
+        "POS_065",
+        "EQ_69"
+      ]
+    },
+    {
+      "eqIndex": 70,
+      "pos": "066",
+      "tag": "342102VU002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS066_342102VU002",
+      "aliases": [
+        "Z17_POS066_342102VU002",
+        "342102VU002",
+        "POS_066",
+        "EQ_70"
+      ]
+    },
+    {
+      "eqIndex": 71,
+      "pos": "067",
+      "tag": "342103VU002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS067_342103VU002",
+      "aliases": [
+        "Z17_POS067_342103VU002",
+        "342103VU002",
+        "POS_067",
+        "EQ_71"
+      ]
+    },
+    {
+      "eqIndex": 72,
+      "pos": "068",
+      "tag": "342104VU002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS068_342104VU002",
+      "aliases": [
+        "Z17_POS068_342104VU002",
+        "342104VU002",
+        "POS_068",
+        "EQ_72"
+      ]
+    },
+    {
+      "eqIndex": 73,
+      "pos": "083",
+      "tag": "342001HA001A B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS083_342001HA001A_B",
+      "aliases": [
+        "Z17_POS083_342001HA001A_B",
+        "342001HA001A B",
+        "342001HA001A_B",
+        "342001HA001AB",
+        "POS_083",
+        "EQ_73"
+      ]
+    },
+    {
+      "eqIndex": 74,
+      "pos": "084",
+      "tag": "342002HA001A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS084_342002HA001A_B",
+      "aliases": [
+        "Z17_POS084_342002HA001A_B",
+        "342002HA001A/B",
+        "342002HA001AB",
+        "POS_084",
+        "EQ_74"
+      ]
+    },
+    {
+      "eqIndex": 75,
+      "pos": "085",
+      "tag": "342003HA001A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS085_342003HA001A_B",
+      "aliases": [
+        "Z17_POS085_342003HA001A_B",
+        "342003HA001A/B",
+        "342003HA001AB",
+        "POS_085",
+        "EQ_75"
+      ]
+    },
+    {
+      "eqIndex": 76,
+      "pos": "086",
+      "tag": "342004HA001A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS086_342004HA001A_B",
+      "aliases": [
+        "Z17_POS086_342004HA001A_B",
+        "342004HA001A/B",
+        "342004HA001AB",
+        "POS_086",
+        "EQ_76"
+      ]
+    },
+    {
+      "eqIndex": 77,
+      "pos": "087",
+      "tag": "342001HA002 A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS087_342001HA002_A_B",
+      "aliases": [
+        "Z17_POS087_342001HA002_A_B",
+        "342001HA002 A/B",
+        "342001HA002_A/B",
+        "342001HA002AB",
+        "POS_087",
+        "EQ_77"
+      ]
+    },
+    {
+      "eqIndex": 78,
+      "pos": "088",
+      "tag": "342002HA002 A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS088_342002HA002_A_B",
+      "aliases": [
+        "Z17_POS088_342002HA002_A_B",
+        "342002HA002 A/B",
+        "342002HA002_A/B",
+        "342002HA002AB",
+        "POS_088",
+        "EQ_78"
+      ]
+    },
+    {
+      "eqIndex": 79,
+      "pos": "089",
+      "tag": "342003HA002 A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS089_342003HA002_A_B",
+      "aliases": [
+        "Z17_POS089_342003HA002_A_B",
+        "342003HA002 A/B",
+        "342003HA002_A/B",
+        "342003HA002AB",
+        "POS_089",
+        "EQ_79"
+      ]
+    },
+    {
+      "eqIndex": 80,
+      "pos": "090",
+      "tag": "342004HA002 A/B",
+      "areaId": 17,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z17_POS090_342004HA002_A_B",
+      "aliases": [
+        "Z17_POS090_342004HA002_A_B",
+        "342004HA002 A/B",
+        "342004HA002_A/B",
+        "342004HA002AB",
+        "POS_090",
+        "EQ_80"
+      ]
+    },
+    {
+      "eqIndex": 81,
+      "pos": "091",
+      "tag": "342101HB001 A B",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS091_342101HB001_A_B",
+      "aliases": [
+        "Z17_POS091_342101HB001_A_B",
+        "342101HB001 A B",
+        "342101HB001_A_B",
+        "342101HB001AB",
+        "POS_091",
+        "EQ_81"
+      ]
+    },
+    {
+      "eqIndex": 82,
+      "pos": "092",
+      "tag": "342102HB001 A/B",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS092_342102HB001_A_B",
+      "aliases": [
+        "Z17_POS092_342102HB001_A_B",
+        "342102HB001 A/B",
+        "342102HB001_A/B",
+        "342102HB001AB",
+        "POS_092",
+        "EQ_82"
+      ]
+    },
+    {
+      "eqIndex": 83,
+      "pos": "093",
+      "tag": "342103HB001 A/B",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS093_342103HB001_A_B",
+      "aliases": [
+        "Z17_POS093_342103HB001_A_B",
+        "342103HB001 A/B",
+        "342103HB001_A/B",
+        "342103HB001AB",
+        "POS_093",
+        "EQ_83"
+      ]
+    },
+    {
+      "eqIndex": 84,
+      "pos": "094",
+      "tag": "342104HB001 A/B",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS094_342104HB001_A_B",
+      "aliases": [
+        "Z17_POS094_342104HB001_A_B",
+        "342104HB001 A/B",
+        "342104HB001_A/B",
+        "342104HB001AB",
+        "POS_094",
+        "EQ_84"
+      ]
+    },
+    {
+      "eqIndex": 85,
+      "pos": "129",
+      "tag": "345551XX002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS129_345551XX002",
+      "aliases": [
+        "Z17_POS129_345551XX002",
+        "345551XX002",
+        "POS_129",
+        "EQ_85"
+      ]
+    },
+    {
+      "eqIndex": 86,
+      "pos": "130",
+      "tag": "345552XX002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS130_345552XX002",
+      "aliases": [
+        "Z17_POS130_345552XX002",
+        "345552XX002",
+        "POS_130",
+        "EQ_86"
+      ]
+    },
+    {
+      "eqIndex": 87,
+      "pos": "131",
+      "tag": "345553XX002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS131_345553XX002",
+      "aliases": [
+        "Z17_POS131_345553XX002",
+        "345553XX002",
+        "POS_131",
+        "EQ_87"
+      ]
+    },
+    {
+      "eqIndex": 88,
+      "pos": "132",
+      "tag": "345554XX002",
+      "areaId": 17,
+      "layer": "MECHANICAL",
+      "nodeName": "Z17_POS132_345554XX002",
+      "aliases": [
+        "Z17_POS132_345554XX002",
+        "345554XX002",
+        "POS_132",
+        "EQ_88"
+      ]
+    },
+    {
+      "eqIndex": 89,
+      "pos": "042",
+      "tag": "342200TA003",
+      "areaId": 18,
+      "layer": "MECHANICAL",
+      "nodeName": "Z18_POS042_342200TA003",
+      "aliases": [
+        "Z18_POS042_342200TA003",
+        "342200TA003",
+        "POS_042",
+        "EQ_89"
+      ]
+    },
+    {
+      "eqIndex": 90,
+      "pos": "059",
+      "tag": "342000VD003",
+      "areaId": 18,
+      "layer": "SAFETY",
+      "nodeName": "Z18_POS059_342000VD003",
+      "aliases": [
+        "Z18_POS059_342000VD003",
+        "342000VD003",
+        "POS_059",
+        "EQ_90"
+      ]
+    },
+    {
+      "eqIndex": 91,
+      "pos": "145",
+      "tag": "345400XZ001A B",
+      "areaId": 19,
+      "layer": "MECHANICAL",
+      "nodeName": "Z19_POS145_345400XZ001A_B",
+      "aliases": [
+        "Z19_POS145_345400XZ001A_B",
+        "345400XZ001A B",
+        "345400XZ001A_B",
+        "345400XZ001AB",
+        "POS_145",
+        "EQ_91"
+      ]
+    },
+    {
+      "eqIndex": 92,
+      "pos": "011",
+      "tag": "342200PH002 A/B/C/D/E/F",
+      "areaId": 20,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z20_POS011_342200PH002_A_B_C_D_E_F",
+      "aliases": [
+        "Z20_POS011_342200PH002_A_B_C_D_E_F",
+        "342200PH002 A/B/C/D/E/F",
+        "342200PH002_A/B/C/D/E/F",
+        "342200PH002ABCDEF",
+        "POS_011",
+        "EQ_92"
+      ]
+    },
+    {
+      "eqIndex": 93,
+      "pos": "015",
+      "tag": "344100PA001 A/B/C/D",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS015_344100PA001_A_B_C_D",
+      "aliases": [
+        "Z20_POS015_344100PA001_A_B_C_D",
+        "344100PA001 A/B/C/D",
+        "344100PA001_A/B/C/D",
+        "344100PA001ABCD",
+        "POS_015",
+        "EQ_93"
+      ]
+    },
+    {
+      "eqIndex": 94,
+      "pos": "016",
+      "tag": "344100PA002",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS016_344100PA002",
+      "aliases": [
+        "Z20_POS016_344100PA002",
+        "344100PA002",
+        "POS_016",
+        "EQ_94"
+      ]
+    },
+    {
+      "eqIndex": 95,
+      "pos": "017",
+      "tag": "344100PH001 A/B",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS017_344100PH001_A_B",
+      "aliases": [
+        "Z20_POS017_344100PH001_A_B",
+        "344100PH001 A/B",
+        "344100PH001_A/B",
+        "344100PH001AB",
+        "POS_017",
+        "EQ_95"
+      ]
+    },
+    {
+      "eqIndex": 96,
+      "pos": "024",
+      "tag": "345400PS001 A/B",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS024_345400PS001_A_B",
+      "aliases": [
+        "Z20_POS024_345400PS001_A_B",
+        "345400PS001 A/B",
+        "345400PS001_A/B",
+        "345400PS001AB",
+        "POS_024",
+        "EQ_96"
+      ]
+    },
+    {
+      "eqIndex": 97,
+      "pos": "039",
+      "tag": "344100HC001 A/B",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS039_344100HC001_A_B",
+      "aliases": [
+        "Z20_POS039_344100HC001_A_B",
+        "344100HC001 A/B",
+        "344100HC001_A/B",
+        "344100HC001AB",
+        "POS_039",
+        "EQ_97"
+      ]
+    },
+    {
+      "eqIndex": 98,
+      "pos": "043",
+      "tag": "344100TA001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS043_344100TA001",
+      "aliases": [
+        "Z20_POS043_344100TA001",
+        "344100TA001",
+        "POS_043",
+        "EQ_98"
+      ]
+    },
+    {
+      "eqIndex": 99,
+      "pos": "072",
+      "tag": "344100VA001",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS072_344100VA001",
+      "aliases": [
+        "Z20_POS072_344100VA001",
+        "344100VA001",
+        "POS_072",
+        "EQ_99"
+      ]
+    },
+    {
+      "eqIndex": 100,
+      "pos": "073",
+      "tag": "344100VB001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS073_344100VB001",
+      "aliases": [
+        "Z20_POS073_344100VB001",
+        "344100VB001",
+        "POS_073",
+        "EQ_100"
+      ]
+    },
+    {
+      "eqIndex": 101,
+      "pos": "076",
+      "tag": "344600VA001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS076_344600VA001",
+      "aliases": [
+        "Z20_POS076_344600VA001",
+        "344600VA001",
+        "POS_076",
+        "EQ_101"
+      ]
+    },
+    {
+      "eqIndex": 102,
+      "pos": "077",
+      "tag": "344600VA002",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS077_344600VA002",
+      "aliases": [
+        "Z20_POS077_344600VA002",
+        "344600VA002",
+        "POS_077",
+        "EQ_102"
+      ]
+    },
+    {
+      "eqIndex": 103,
+      "pos": "080",
+      "tag": "346000VA001",
+      "areaId": 20,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z20_POS080_346000VA001",
+      "aliases": [
+        "Z20_POS080_346000VA001",
+        "346000VA001",
+        "POS_080",
+        "EQ_103"
+      ]
+    },
+    {
+      "eqIndex": 104,
+      "pos": "081",
+      "tag": "346000VA002",
+      "areaId": 20,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z20_POS081_346000VA002",
+      "aliases": [
+        "Z20_POS081_346000VA002",
+        "346000VA002",
+        "POS_081",
+        "EQ_104"
+      ]
+    },
+    {
+      "eqIndex": 105,
+      "pos": "082",
+      "tag": "346000VA003A/B",
+      "areaId": 20,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z20_POS082_346000VA003A_B",
+      "aliases": [
+        "Z20_POS082_346000VA003A_B",
+        "346000VA003A/B",
+        "346000VA003AB",
+        "POS_082",
+        "EQ_105"
+      ]
+    },
+    {
+      "eqIndex": 106,
+      "pos": "100",
+      "tag": "344100CL001 A/B",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS100_344100CL001_A_B",
+      "aliases": [
+        "Z20_POS100_344100CL001_A_B",
+        "344100CL001 A/B",
+        "344100CL001_A/B",
+        "344100CL001AB",
+        "POS_100",
+        "EQ_106"
+      ]
+    },
+    {
+      "eqIndex": 107,
+      "pos": "106A",
+      "tag": "341201XX001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS106A_341201XX001",
+      "aliases": [
+        "Z20_POS106A_341201XX001",
+        "341201XX001",
+        "POS_106A",
+        "EQ_107"
+      ]
+    },
+    {
+      "eqIndex": 108,
+      "pos": "106B",
+      "tag": "341201XX002",
+      "areaId": 20,
+      "layer": "SAFETY",
+      "nodeName": "Z20_POS106B_341201XX002",
+      "aliases": [
+        "Z20_POS106B_341201XX002",
+        "341201XX002",
+        "POS_106B",
+        "EQ_108"
+      ]
+    },
+    {
+      "eqIndex": 109,
+      "pos": "106C",
+      "tag": "341201XX004",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS106C_341201XX004",
+      "aliases": [
+        "Z20_POS106C_341201XX004",
+        "341201XX004",
+        "POS_106C",
+        "EQ_109"
+      ]
+    },
+    {
+      "eqIndex": 110,
+      "pos": "106D",
+      "tag": "341201XX007",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS106D_341201XX007",
+      "aliases": [
+        "Z20_POS106D_341201XX007",
+        "341201XX007",
+        "POS_106D",
+        "EQ_110"
+      ]
+    },
+    {
+      "eqIndex": 111,
+      "pos": "106E",
+      "tag": "341201XX003",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS106E_341201XX003",
+      "aliases": [
+        "Z20_POS106E_341201XX003",
+        "341201XX003",
+        "POS_106E",
+        "EQ_111"
+      ]
+    },
+    {
+      "eqIndex": 112,
+      "pos": "107A",
+      "tag": "341202XX001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS107A_341202XX001",
+      "aliases": [
+        "Z20_POS107A_341202XX001",
+        "341202XX001",
+        "POS_107A",
+        "EQ_112"
+      ]
+    },
+    {
+      "eqIndex": 113,
+      "pos": "107B",
+      "tag": "341202XX002",
+      "areaId": 20,
+      "layer": "SAFETY",
+      "nodeName": "Z20_POS107B_341202XX002",
+      "aliases": [
+        "Z20_POS107B_341202XX002",
+        "341202XX002",
+        "POS_107B",
+        "EQ_113"
+      ]
+    },
+    {
+      "eqIndex": 114,
+      "pos": "107C",
+      "tag": "341202XX004",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS107C_341202XX004",
+      "aliases": [
+        "Z20_POS107C_341202XX004",
+        "341202XX004",
+        "POS_107C",
+        "EQ_114"
+      ]
+    },
+    {
+      "eqIndex": 115,
+      "pos": "107D",
+      "tag": "341202XX007",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS107D_341202XX007",
+      "aliases": [
+        "Z20_POS107D_341202XX007",
+        "341202XX007",
+        "POS_107D",
+        "EQ_115"
+      ]
+    },
+    {
+      "eqIndex": 116,
+      "pos": "107E",
+      "tag": "341202XX003",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS107E_341202XX003",
+      "aliases": [
+        "Z20_POS107E_341202XX003",
+        "341202XX003",
+        "POS_107E",
+        "EQ_116"
+      ]
+    },
+    {
+      "eqIndex": 117,
+      "pos": "108A",
+      "tag": "341203XX001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS108A_341203XX001",
+      "aliases": [
+        "Z20_POS108A_341203XX001",
+        "341203XX001",
+        "POS_108A",
+        "EQ_117"
+      ]
+    },
+    {
+      "eqIndex": 118,
+      "pos": "108B",
+      "tag": "341203XX002",
+      "areaId": 20,
+      "layer": "SAFETY",
+      "nodeName": "Z20_POS108B_341203XX002",
+      "aliases": [
+        "Z20_POS108B_341203XX002",
+        "341203XX002",
+        "POS_108B",
+        "EQ_118"
+      ]
+    },
+    {
+      "eqIndex": 119,
+      "pos": "108C",
+      "tag": "341203XX004",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS108C_341203XX004",
+      "aliases": [
+        "Z20_POS108C_341203XX004",
+        "341203XX004",
+        "POS_108C",
+        "EQ_119"
+      ]
+    },
+    {
+      "eqIndex": 120,
+      "pos": "108D",
+      "tag": "341203XX007",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS108D_341203XX007",
+      "aliases": [
+        "Z20_POS108D_341203XX007",
+        "341203XX007",
+        "POS_108D",
+        "EQ_120"
+      ]
+    },
+    {
+      "eqIndex": 121,
+      "pos": "108E",
+      "tag": "341203XX003",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS108E_341203XX003",
+      "aliases": [
+        "Z20_POS108E_341203XX003",
+        "341203XX003",
+        "POS_108E",
+        "EQ_121"
+      ]
+    },
+    {
+      "eqIndex": 122,
+      "pos": "109A",
+      "tag": "341204XX001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS109A_341204XX001",
+      "aliases": [
+        "Z20_POS109A_341204XX001",
+        "341204XX001",
+        "POS_109A",
+        "EQ_122"
+      ]
+    },
+    {
+      "eqIndex": 123,
+      "pos": "109B",
+      "tag": "341204XX002",
+      "areaId": 20,
+      "layer": "SAFETY",
+      "nodeName": "Z20_POS109B_341204XX002",
+      "aliases": [
+        "Z20_POS109B_341204XX002",
+        "341204XX002",
+        "POS_109B",
+        "EQ_123"
+      ]
+    },
+    {
+      "eqIndex": 124,
+      "pos": "109C",
+      "tag": "341204XX004",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS109C_341204XX004",
+      "aliases": [
+        "Z20_POS109C_341204XX004",
+        "341204XX004",
+        "POS_109C",
+        "EQ_124"
+      ]
+    },
+    {
+      "eqIndex": 125,
+      "pos": "109D",
+      "tag": "341204XX007",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS109D_341204XX007",
+      "aliases": [
+        "Z20_POS109D_341204XX007",
+        "341204XX007",
+        "POS_109D",
+        "EQ_125"
+      ]
+    },
+    {
+      "eqIndex": 126,
+      "pos": "109F",
+      "tag": "341204XX003",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS109F_341204XX003",
+      "aliases": [
+        "Z20_POS109F_341204XX003",
+        "341204XX003",
+        "POS_109F",
+        "EQ_126"
+      ]
+    },
+    {
+      "eqIndex": 127,
+      "pos": "115",
+      "tag": "344600XX001",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS115_344600XX001",
+      "aliases": [
+        "Z20_POS115_344600XX001",
+        "344600XX001",
+        "POS_115",
+        "EQ_127"
+      ]
+    },
+    {
+      "eqIndex": 128,
+      "pos": "116",
+      "tag": "344600XX002",
+      "areaId": 20,
+      "layer": "MECHANICAL",
+      "nodeName": "Z20_POS116_344600XX002",
+      "aliases": [
+        "Z20_POS116_344600XX002",
+        "344600XX002",
+        "POS_116",
+        "EQ_128"
+      ]
+    },
+    {
+      "eqIndex": 129,
+      "pos": "134",
+      "tag": "346000XX001",
+      "areaId": 20,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z20_POS134_346000XX001",
+      "aliases": [
+        "Z20_POS134_346000XX001",
+        "346000XX001",
+        "POS_134",
+        "EQ_129"
+      ]
+    },
+    {
+      "eqIndex": 130,
+      "pos": "135",
+      "tag": "346000XX002",
+      "areaId": 20,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z20_POS135_346000XX002",
+      "aliases": [
+        "Z20_POS135_346000XX002",
+        "346000XX002",
+        "POS_135",
+        "EQ_130"
+      ]
+    },
+    {
+      "eqIndex": 131,
+      "pos": "136",
+      "tag": "345400VW001",
+      "areaId": 20,
+      "layer": "PIPING",
+      "nodeName": "Z20_POS136_345400VW001",
+      "aliases": [
+        "Z20_POS136_345400VW001",
+        "345400VW001",
+        "POS_136",
+        "EQ_131"
+      ]
+    },
+    {
+      "eqIndex": 132,
+      "pos": "159",
+      "tag": "251034300XX002",
+      "areaId": 20,
+      "layer": "SAFETY",
+      "nodeName": "Z20_POS159_251034300XX002",
+      "aliases": [
+        "Z20_POS159_251034300XX002",
+        "251034300XX002",
+        "POS_159",
+        "EQ_132"
+      ]
+    },
+    {
+      "eqIndex": 133,
+      "pos": "041",
+      "tag": "342200TA002",
+      "areaId": 21,
+      "layer": "MECHANICAL",
+      "nodeName": "Z21_POS041_342200TA002",
+      "aliases": [
+        "Z21_POS041_342200TA002",
+        "342200TA002",
+        "POS_041",
+        "EQ_133"
+      ]
+    },
+    {
+      "eqIndex": 134,
+      "pos": "058",
+      "tag": "342000VD002",
+      "areaId": 21,
+      "layer": "SAFETY",
+      "nodeName": "Z21_POS058_342000VD002",
+      "aliases": [
+        "Z21_POS058_342000VD002",
+        "342000VD002",
+        "POS_058",
+        "EQ_134"
+      ]
+    },
+    {
+      "eqIndex": 135,
+      "pos": "012",
+      "tag": "342300PH001A/B",
+      "areaId": 22,
+      "layer": "SAFETY",
+      "nodeName": "Z22_POS012_342300PH001A_B",
+      "aliases": [
+        "Z22_POS012_342300PH001A_B",
+        "342300PH001A/B",
+        "342300PH001AB",
+        "POS_012",
+        "EQ_135"
+      ]
+    },
+    {
+      "eqIndex": 136,
+      "pos": "013",
+      "tag": "342300PH002A/B",
+      "areaId": 22,
+      "layer": "SAFETY",
+      "nodeName": "Z22_POS013_342300PH002A_B",
+      "aliases": [
+        "Z22_POS013_342300PH002A_B",
+        "342300PH002A/B",
+        "342300PH002AB",
+        "POS_013",
+        "EQ_136"
+      ]
+    },
+    {
+      "eqIndex": 137,
+      "pos": "014",
+      "tag": "342300PH003A/B",
+      "areaId": 22,
+      "layer": "SAFETY",
+      "nodeName": "Z22_POS014_342300PH003A_B",
+      "aliases": [
+        "Z22_POS014_342300PH003A_B",
+        "342300PH003A/B",
+        "342300PH003AB",
+        "POS_014",
+        "EQ_137"
+      ]
+    },
+    {
+      "eqIndex": 138,
+      "pos": "069",
+      "tag": "342300VN001",
+      "areaId": 22,
+      "layer": "SAFETY",
+      "nodeName": "Z22_POS069_342300VN001",
+      "aliases": [
+        "Z22_POS069_342300VN001",
+        "342300VN001",
+        "POS_069",
+        "EQ_138"
+      ]
+    },
+    {
+      "eqIndex": 139,
+      "pos": "070",
+      "tag": "342300VN002A/B",
+      "areaId": 22,
+      "layer": "SAFETY",
+      "nodeName": "Z22_POS070_342300VN002A_B",
+      "aliases": [
+        "Z22_POS070_342300VN002A_B",
+        "342300VN002A/B",
+        "342300VN002AB",
+        "POS_070",
+        "EQ_139"
+      ]
+    },
+    {
+      "eqIndex": 140,
+      "pos": "071",
+      "tag": "342300VN003A/B",
+      "areaId": 22,
+      "layer": "SAFETY",
+      "nodeName": "Z22_POS071_342300VN003A_B",
+      "aliases": [
+        "Z22_POS071_342300VN003A_B",
+        "342300VN003A/B",
+        "342300VN003AB",
+        "POS_071",
+        "EQ_140"
+      ]
+    },
+    {
+      "eqIndex": 141,
+      "pos": "009",
+      "tag": "342200PA001A/B",
+      "areaId": 23,
+      "layer": "PIPING",
+      "nodeName": "Z23_POS009_342200PA001A_B",
+      "aliases": [
+        "Z23_POS009_342200PA001A_B",
+        "342200PA001A/B",
+        "342200PA001AB",
+        "POS_009",
+        "EQ_141"
+      ]
+    },
+    {
+      "eqIndex": 142,
+      "pos": "010",
+      "tag": "342200PH001 A B",
+      "areaId": 23,
+      "layer": "PIPING",
+      "nodeName": "Z23_POS010_342200PH001_A_B",
+      "aliases": [
+        "Z23_POS010_342200PH001_A_B",
+        "342200PH001 A B",
+        "342200PH001_A_B",
+        "342200PH001AB",
+        "POS_010",
+        "EQ_142"
+      ]
+    },
+    {
+      "eqIndex": 143,
+      "pos": "021",
+      "tag": "345200PA001 A/B",
+      "areaId": 23,
+      "layer": "PIPING",
+      "nodeName": "Z23_POS021_345200PA001_A_B",
+      "aliases": [
+        "Z23_POS021_345200PA001_A_B",
+        "345200PA001 A/B",
+        "345200PA001_A/B",
+        "345200PA001AB",
+        "POS_021",
+        "EQ_143"
+      ]
+    },
+    {
+      "eqIndex": 144,
+      "pos": "022",
+      "tag": "345200PA002 A/B/C/D/E/F",
+      "areaId": 23,
+      "layer": "PIPING",
+      "nodeName": "Z23_POS022_345200PA002_A_B_C_D_E_F",
+      "aliases": [
+        "Z23_POS022_345200PA002_A_B_C_D_E_F",
+        "345200PA002 A/B/C/D/E/F",
+        "345200PA002_A/B/C/D/E/F",
+        "345200PA002ABCDEF",
+        "POS_022",
+        "EQ_144"
+      ]
+    },
+    {
+      "eqIndex": 145,
+      "pos": "023",
+      "tag": "345300PA001A/B",
+      "areaId": 23,
+      "layer": "PIPING",
+      "nodeName": "Z23_POS023_345300PA001A_B",
+      "aliases": [
+        "Z23_POS023_345300PA001A_B",
+        "345300PA001A/B",
+        "345300PA001AB",
+        "POS_023",
+        "EQ_145"
+      ]
+    },
+    {
+      "eqIndex": 146,
+      "pos": "038",
+      "tag": "342200HC001",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS038_342200HC001",
+      "aliases": [
+        "Z23_POS038_342200HC001",
+        "342200HC001",
+        "POS_038",
+        "EQ_146"
+      ]
+    },
+    {
+      "eqIndex": 147,
+      "pos": "045",
+      "tag": "345200TA001",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS045_345200TA001",
+      "aliases": [
+        "Z23_POS045_345200TA001",
+        "345200TA001",
+        "POS_045",
+        "EQ_147"
+      ]
+    },
+    {
+      "eqIndex": 148,
+      "pos": "046",
+      "tag": "345200TA002",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS046_345200TA002",
+      "aliases": [
+        "Z23_POS046_345200TA002",
+        "345200TA002",
+        "POS_046",
+        "EQ_148"
+      ]
+    },
+    {
+      "eqIndex": 149,
+      "pos": "074",
+      "tag": "344200VA001",
+      "areaId": 23,
+      "layer": "SAFETY",
+      "nodeName": "Z23_POS074_344200VA001",
+      "aliases": [
+        "Z23_POS074_344200VA001",
+        "344200VA001",
+        "POS_074",
+        "EQ_149"
+      ]
+    },
+    {
+      "eqIndex": 150,
+      "pos": "078",
+      "tag": "345300VA001",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS078_345300VA001",
+      "aliases": [
+        "Z23_POS078_345300VA001",
+        "345300VA001",
+        "POS_078",
+        "EQ_150"
+      ]
+    },
+    {
+      "eqIndex": 151,
+      "pos": "098",
+      "tag": "344200HM001 A/B",
+      "areaId": 23,
+      "layer": "SAFETY",
+      "nodeName": "Z23_POS098_344200HM001_A_B",
+      "aliases": [
+        "Z23_POS098_344200HM001_A_B",
+        "344200HM001 A/B",
+        "344200HM001_A/B",
+        "344200HM001AB",
+        "POS_098",
+        "EQ_151"
+      ]
+    },
+    {
+      "eqIndex": 152,
+      "pos": "099",
+      "tag": "344100FA002 A/B/C",
+      "areaId": 23,
+      "layer": "SAFETY",
+      "nodeName": "Z23_POS099_344100FA002_A_B_C",
+      "aliases": [
+        "Z23_POS099_344100FA002_A_B_C",
+        "344100FA002 A/B/C",
+        "344100FA002_A/B/C",
+        "344100FA002ABC",
+        "POS_099",
+        "EQ_152"
+      ]
+    },
+    {
+      "eqIndex": 153,
+      "pos": "101",
+      "tag": "344200CL001 A/B",
+      "areaId": 23,
+      "layer": "SAFETY",
+      "nodeName": "Z23_POS101_344200CL001_A_B",
+      "aliases": [
+        "Z23_POS101_344200CL001_A_B",
+        "344200CL001 A/B",
+        "344200CL001_A/B",
+        "344200CL001AB",
+        "POS_101",
+        "EQ_153"
+      ]
+    },
+    {
+      "eqIndex": 154,
+      "pos": "110",
+      "tag": "341200XX001",
+      "areaId": 23,
+      "layer": "ELECTRICAL",
+      "nodeName": "Z23_POS110_341200XX001",
+      "aliases": [
+        "Z23_POS110_341200XX001",
+        "341200XX001",
+        "POS_110",
+        "EQ_154"
+      ]
+    },
+    {
+      "eqIndex": 155,
+      "pos": "111",
+      "tag": "341200XX002",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS111_341200XX002",
+      "aliases": [
+        "Z23_POS111_341200XX002",
+        "341200XX002",
+        "POS_111",
+        "EQ_155"
+      ]
+    },
+    {
+      "eqIndex": 156,
+      "pos": "158",
+      "tag": "251034300XX001",
+      "areaId": 23,
+      "layer": "SAFETY",
+      "nodeName": "Z23_POS158_251034300XX001",
+      "aliases": [
+        "Z23_POS158_251034300XX001",
+        "251034300XX001",
+        "POS_158",
+        "EQ_156"
+      ]
+    },
+    {
+      "eqIndex": 157,
+      "pos": "121",
+      "tag": "345200XX001",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS121_345200XX001",
+      "aliases": [
+        "Z23_POS121_345200XX001",
+        "345200XX001",
+        "POS_121",
+        "EQ_157"
+      ]
+    },
+    {
+      "eqIndex": 158,
+      "pos": "122",
+      "tag": "345300XX001",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS122_345300XX001",
+      "aliases": [
+        "Z23_POS122_345300XX001",
+        "345300XX001",
+        "POS_122",
+        "EQ_158"
+      ]
+    },
+    {
+      "eqIndex": 159,
+      "pos": "123",
+      "tag": "345300XX002",
+      "areaId": 23,
+      "layer": "MECHANICAL",
+      "nodeName": "Z23_POS123_345300XX002",
+      "aliases": [
+        "Z23_POS123_345300XX002",
+        "345300XX002",
+        "POS_123",
+        "EQ_159"
+      ]
+    },
+    {
+      "eqIndex": 160,
+      "pos": "040",
+      "tag": "342200TA001",
+      "areaId": 24,
+      "layer": "MECHANICAL",
+      "nodeName": "Z24_POS040_342200TA001",
+      "aliases": [
+        "Z24_POS040_342200TA001",
+        "342200TA001",
+        "POS_040",
+        "EQ_160"
+      ]
+    },
+    {
+      "eqIndex": 161,
+      "pos": "057",
+      "tag": "342000VD001",
+      "areaId": 24,
+      "layer": "SAFETY",
+      "nodeName": "Z24_POS057_342000VD001",
+      "aliases": [
+        "Z24_POS057_342000VD001",
+        "342000VD001",
+        "POS_057",
+        "EQ_161"
+      ]
+    },
+    {
+      "eqIndex": 162,
+      "pos": "150",
+      "tag": "343600FM003 (BY OTHERS)",
+      "areaId": 25,
+      "layer": "SAFETY",
+      "nodeName": "Z25_POS150_343600FM003_BY_OTHERS",
+      "aliases": [
+        "Z25_POS150_343600FM003_BY_OTHERS",
+        "343600FM003 (BY OTHERS)",
+        "343600FM003_(BY_OTHERS)",
+        "343600FM003BYOTHERS",
+        "POS_150",
+        "EQ_162"
+      ]
+    },
+    {
+      "eqIndex": 163,
+      "pos": "151",
+      "tag": "343600SH002 (BY OTHERS)",
+      "areaId": 25,
+      "layer": "PIPING",
+      "nodeName": "Z25_POS151_343600SH002_BY_OTHERS",
+      "aliases": [
+        "Z25_POS151_343600SH002_BY_OTHERS",
+        "343600SH002 (BY OTHERS)",
+        "343600SH002_(BY_OTHERS)",
+        "343600SH002BYOTHERS",
+        "POS_151",
+        "EQ_163"
+      ]
+    },
+    {
+      "eqIndex": 164,
+      "pos": "112",
+      "tag": "342300XX001",
+      "areaId": 26,
+      "layer": "SAFETY",
+      "nodeName": "Z26_POS112_342300XX001",
+      "aliases": [
+        "Z26_POS112_342300XX001",
+        "342300XX001",
+        "POS_112",
+        "EQ_164"
+      ]
+    },
+    {
+      "eqIndex": 165,
+      "pos": "113",
+      "tag": "342300XX002",
+      "areaId": 26,
+      "layer": "SAFETY",
+      "nodeName": "Z26_POS113_342300XX002",
+      "aliases": [
+        "Z26_POS113_342300XX002",
+        "342300XX002",
+        "POS_113",
+        "EQ_165"
+      ]
+    },
+    {
+      "eqIndex": 166,
+      "pos": "114",
+      "tag": "342300XX003",
+      "areaId": 26,
+      "layer": "SAFETY",
+      "nodeName": "Z26_POS114_342300XX003",
+      "aliases": [
+        "Z26_POS114_342300XX003",
+        "342300XX003",
+        "POS_114",
+        "EQ_166"
+      ]
+    },
+    {
+      "eqIndex": 167,
+      "pos": "029",
+      "tag": "345700PS001 A/B",
+      "areaId": 28,
+      "layer": "PIPING",
+      "nodeName": "Z28_POS029_345700PS001_A_B",
+      "aliases": [
+        "Z28_POS029_345700PS001_A_B",
+        "345700PS001 A/B",
+        "345700PS001_A/B",
+        "345700PS001AB",
+        "POS_029",
+        "EQ_167"
+      ]
+    },
+    {
+      "eqIndex": 168,
+      "pos": "139",
+      "tag": "345700TP001",
+      "areaId": 28,
+      "layer": "PIPING",
+      "nodeName": "Z28_POS139_345700TP001",
+      "aliases": [
+        "Z28_POS139_345700TP001",
+        "345700TP001",
+        "POS_139",
+        "EQ_168"
+      ]
+    }
+  ]
+}

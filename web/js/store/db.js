@@ -74,7 +74,7 @@ export async function loadPersistedStateWithMigration() {
   const [
     overlay, calibrationPoints, trackPoints, checkedItems, refVersion, locale,
     permits, gasTests, jsaRecords, emergencyContacts, incidentReports, quizAttempts,
-    auditChain, securityConfig, syncConfig, syncConflicts, remoteDatasetMeta
+    auditChain, securityConfig, syncConfig, syncConflicts, remoteDatasetMeta, savedViewpoints
   ] = await Promise.all([
     idbGet('overlay'),
     idbGet('calibrationPoints'),
@@ -92,7 +92,8 @@ export async function loadPersistedStateWithMigration() {
     idbGet('securityConfig'),
     idbGet('syncConfig'),
     idbGet('syncConflicts'),
-    idbGet('remoteDatasetMeta')
+    idbGet('remoteDatasetMeta'),
+    idbGet('savedViewpoints')
   ]);
 
   return {
@@ -112,14 +113,15 @@ export async function loadPersistedStateWithMigration() {
     securityConfig: securityConfig || null,
     syncConfig: syncConfig || null,
     syncConflicts: Array.isArray(syncConflicts) ? syncConflicts : [],
-    remoteDatasetMeta: remoteDatasetMeta || null
+    remoteDatasetMeta: remoteDatasetMeta || null,
+    savedViewpoints: Array.isArray(savedViewpoints) ? savedViewpoints : []
   };
 }
 
 export async function savePersistedState({
   overlay, calibrationPoints, trackPoints, checkedItems, refVersion = 1, locale = 'ar',
   permits, gasTests, jsaRecords, emergencyContacts, incidentReports, quizAttempts,
-  auditChain, securityConfig, syncConfig, syncConflicts, remoteDatasetMeta
+  auditChain, securityConfig, syncConfig, syncConflicts, remoteDatasetMeta, savedViewpoints
 }) {
   try {
     const writes = [
@@ -141,6 +143,7 @@ export async function savePersistedState({
     if (syncConfig !== undefined) writes.push(idbSet('syncConfig', syncConfig));
     if (Array.isArray(syncConflicts)) writes.push(idbSet('syncConflicts', syncConflicts));
     if (remoteDatasetMeta !== undefined) writes.push(idbSet('remoteDatasetMeta', remoteDatasetMeta));
+    if (Array.isArray(savedViewpoints)) writes.push(idbSet('savedViewpoints', savedViewpoints));
     await Promise.all(writes);
   } catch (_) {
     // Fallback safety: do not crash UI if IndexedDB quota is exceeded

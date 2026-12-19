@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "awaiting_navisworks_glb_upload",
+  "fallbackEngine": "lightweight_canvas_3d",
+  "compressionSupported": [
+    "KHR_draco_mesh_compression",
+    "EXT_meshopt_compression"
+  ],
+  "mappingFile": "models/glb_mapping.json",
+  "totalZones": 29,
+  "availableZones": 0,
+  "zones": [
+    {
+      "areaId": 1,
+      "nameAr": "المباني والمرافق الخدمية (تحكم، إدارة، أمن، مختبرات، صيانة، إطفاء)",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_01_lod0.glb",
+        "lod1": "models/zone_01_lod1.glb",
+        "lod2": "models/zone_01_lod2.glb"
+      },
+      "equipmentCount": 6
+    },
+    {
+      "areaId": 2,
+      "nameAr": "المحطة الفرعية الرئيسية",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_02_lod0.glb",
+        "lod1": "models/zone_02_lod1.glb",
+        "lod2": "models/zone_02_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 3,
+      "nameAr": "منطقة مصائد DGS (قائمة)",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_03_lod0.glb",
+        "lod1": "models/zone_03_lod1.glb",
+        "lod2": "models/zone_03_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 4,
+      "nameAr": "منطقة المانيفولد ومصائد الخنافس",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_04_lod0.glb",
+        "lod1": "models/zone_04_lod1.glb",
+        "lod2": "models/zone_04_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 5,
+      "nameAr": "خطوط تدفق وخطوط رئيسية للنفط من الآبار",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_05_lod0.glb",
+        "lod1": "models/zone_05_lod1.glb",
+        "lod2": "models/zone_05_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 6,
+      "nameAr": "منطقة مياه الإطفاء",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_06_lod0.glb",
+        "lod1": "models/zone_06_lod1.glb",
+        "lod2": "models/zone_06_lod2.glb"
+      },
+      "equipmentCount": 4
+    },
+    {
+      "areaId": 7,
+      "nameAr": "مواقف ومضخات شمال مياه الإطفاء ؟",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_07_lod0.glb",
+        "lod1": "models/zone_07_lod1.glb",
+        "lod2": "models/zone_07_lod2.glb"
+      },
+      "equipmentCount": 11
+    },
+    {
+      "areaId": 8,
+      "nameAr": "SS-1 وLER1 ومولد الطوارئ EDG",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_08_lod0.glb",
+        "lod1": "models/zone_08_lod1.glb",
+        "lod2": "models/zone_08_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 9,
+      "nameAr": "وحدات معالجة المياه المنتجة (جنوب) ؟",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_09_lod0.glb",
+        "lod1": "models/zone_09_lod1.glb",
+        "lod2": "models/zone_09_lod2.glb"
+      },
+      "equipmentCount": 6
+    },
+    {
+      "areaId": 10,
+      "nameAr": "منطقة معالجة المياه المنتجة",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_10_lod0.glb",
+        "lod1": "models/zone_10_lod1.glb",
+        "lod2": "models/zone_10_lod2.glb"
+      },
+      "equipmentCount": 8
+    },
+    {
+      "areaId": 11,
+      "nameAr": "مضخات حقن المياه (غرب) ؟",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_11_lod0.glb",
+        "lod1": "models/zone_11_lod1.glb",
+        "lod2": "models/zone_11_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 12,
+      "nameAr": "مضخات حقن المياه",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_12_lod0.glb",
+        "lod1": "models/zone_12_lod1.glb",
+        "lod2": "models/zone_12_lod2.glb"
+      },
+      "equipmentCount": 2
+    },
+    {
+      "areaId": 13,
+      "nameAr": "منطقة معالجة مياه NU",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_13_lod0.glb",
+        "lod1": "models/zone_13_lod1.glb",
+        "lod2": "models/zone_13_lod2.glb"
+      },
+      "equipmentCount": 6
+    },
+    {
+      "areaId": 14,
+      "nameAr": "منطقة حقن المياه",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_14_lod0.glb",
+        "lod1": "models/zone_14_lod1.glb",
+        "lod2": "models/zone_14_lod2.glb"
+      },
+      "equipmentCount": 1
+    },
+    {
+      "areaId": 15,
+      "nameAr": "منطقة التخزين المستقبلي",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_15_lod0.glb",
+        "lod1": "models/zone_15_lod1.glb",
+        "lod2": "models/zone_15_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 16,
+      "nameAr": "مولدات الطوارئ والقياس المالي",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_16_lod0.glb",
+        "lod1": "models/zone_16_lod1.glb",
+        "lod2": "models/zone_16_lod2.glb"
+      },
+      "equipmentCount": 4
+    },
+    {
+      "areaId": 17,
+      "nameAr": "منطقة معالجة النفط (قطارات 1–4)",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_17_lod0.glb",
+        "lod1": "models/zone_17_lod1.glb",
+        "lod2": "models/zone_17_lod2.glb"
+      },
+      "equipmentCount": 41
+    },
+    {
+      "areaId": 18,
+      "nameAr": "منطقة خزانات التدفق",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_18_lod0.glb",
+        "lod1": "models/zone_18_lod1.glb",
+        "lod2": "models/zone_18_lod2.glb"
+      },
+      "equipmentCount": 2
+    },
+    {
+      "areaId": 19,
+      "nameAr": "أحواض التبخير",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_19_lod0.glb",
+        "lod1": "models/zone_19_lod1.glb",
+        "lod2": "models/zone_19_lod2.glb"
+      },
+      "equipmentCount": 1
+    },
+    {
+      "areaId": 20,
+      "nameAr": "منطقة المرافق (Utilities)",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_20_lod0.glb",
+        "lod1": "models/zone_20_lod1.glb",
+        "lod2": "models/zone_20_lod2.glb"
+      },
+      "equipmentCount": 41
+    },
+    {
+      "areaId": 21,
+      "nameAr": "خزان تدفق وتجميع ؟",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_21_lod0.glb",
+        "lod1": "models/zone_21_lod1.glb",
+        "lod2": "models/zone_21_lod2.glb"
+      },
+      "equipmentCount": 2
+    },
+    {
+      "areaId": 22,
+      "nameAr": "LER2 وألواح إشعال المشاعل",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_22_lod0.glb",
+        "lod1": "models/zone_22_lod1.glb",
+        "lod2": "models/zone_22_lod2.glb"
+      },
+      "equipmentCount": 6
+    },
+    {
+      "areaId": 23,
+      "nameAr": "منطقة الزيت الساخن ووحدة FG والتخزين",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_23_lod0.glb",
+        "lod1": "models/zone_23_lod1.glb",
+        "lod2": "models/zone_23_lod2.glb"
+      },
+      "equipmentCount": 19
+    },
+    {
+      "areaId": 24,
+      "nameAr": "خزان خارج المواصفات (Off Spec)",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_24_lod0.glb",
+        "lod1": "models/zone_24_lod1.glb",
+        "lod2": "models/zone_24_lod2.glb"
+      },
+      "equipmentCount": 2
+    },
+    {
+      "areaId": 25,
+      "nameAr": "خندق التسرب وغاز LLP ؟",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_25_lod0.glb",
+        "lod1": "models/zone_25_lod1.glb",
+        "lod2": "models/zone_25_lod2.glb"
+      },
+      "equipmentCount": 2
+    },
+    {
+      "areaId": 26,
+      "nameAr": "منطقة المشاعل",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_26_lod0.glb",
+        "lod1": "models/zone_26_lod1.glb",
+        "lod2": "models/zone_26_lod2.glb"
+      },
+      "equipmentCount": 3
+    },
+    {
+      "areaId": 27,
+      "nameAr": "مساحة مفتوحة غرب المحطة ؟",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_27_lod0.glb",
+        "lod1": "models/zone_27_lod1.glb",
+        "lod2": "models/zone_27_lod2.glb"
+      },
+      "equipmentCount": 0
+    },
+    {
+      "areaId": 28,
+      "nameAr": "المدخل وبوابة الحراسة والمباني",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_28_lod0.glb",
+        "lod1": "models/zone_28_lod1.glb",
+        "lod2": "models/zone_28_lod2.glb"
+      },
+      "equipmentCount": 2
+    },
+    {
+      "areaId": 29,
+      "nameAr": "منطقة ضغط الغاز المستقبلية (من آخرين)",
+      "available": false,
+      "format": "glb",
+      "compression": "draco_or_meshopt",
+      "maxBudgetMb": 8,
+      "lod": {
+        "lod0": "models/zone_29_lod0.glb",
+        "lod1": "models/zone_29_lod1.glb",
+        "lod2": "models/zone_29_lod2.glb"
+      },
+      "equipmentCount": 0
+    }
+  ]
+}

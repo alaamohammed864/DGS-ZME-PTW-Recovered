@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Phase (ب2): 3D GLB Infrastructure & Enhanced 3D Viewer
+### Added
+- **Shared 169-Equipment GLB Mapping & Manifest (Items 16–17)**: Added `scripts/generate-glb-mapping.mjs` generating `shared/models/glb_mapping.json` (`169` mapped items with normalized Navisworks node names, aliases, and discipline layers) and `shared/models/models_manifest.json` (`29` zone slots with `lod0`/`lod1`/`lod2` and Draco/meshopt metadata, honestly marked `availableZones: 0` awaiting user upload). Synced via `scripts/sync-shared.mjs` and Gradle `syncSharedAssets`.
+- **Pure Shared GLB Engine (Items 15–21)**: Added `GlbEngine.kt` and `web/js/core/glbEngine.js` providing binary glTF 2.0 `.glb` container inspection, Draco/meshopt detection, 169-item node matching, automatic quality tiering (`LOW`/`MEDIUM`/`HIGH`), distance-based LOD selection, discipline layer classification, risk/permit colorization, and Helmert-calibrated meter conversion.
+- **Android 3D Upgrades**: Added `GlbViewModel` (Hilt, loads `glb_mapping.json` & Room-persisted viewpoints), `Scene3DGlbPanel.kt` (`Scene3DPhaseB2Controls` with local `.glb` file inspector, auto quality badge, section plane slider, discipline filters, color modes, and auto-playing zone viewpoint tours), and extended `Scene3DEngine.kt` / `Scene3DScreen.kt`.
+- **Web 3D Upgrades**: Extended `web/js/scene3d.js`, `web/js/store/state.js`, `web/js/store/db.js`, `web/js/main.js`, and `web/js/features/model3d.js` with matching controls, IndexedDB viewpoint persistence, bumped `web/sw.js` to `dgs-zme-ptw-v4`, and regenerated SHA-384 SRI hashes in `web/sri-manifest.json` and `web/index.html`.
+- **Tests**: Added `GlbPhaseB2Test.kt` (Android JUnit) and extended `scripts/test-web-suite.mjs` (`12/12` passing across `10` suites).
+
 ## [Unreleased] — Phase (هـ): Data & Security
 ### Added
 - **Shared Security Engine (Items 39–43)**: Added pure `SecurityEngine.kt` and WebCrypto `web/js/core/security.js` implementing role permissions (`VIEWER`/`EDITOR`/`SUPERVISOR`), salted `PBKDF2-SHA256` (100k iterations) PIN hashing with first-run setup, `SHA-256` append-only hash-chain audit log & verifier, interoperable `AES-256-GCM` `.ptwenc` backup/restore, `ECDSA P-256` signed dataset verification with anti-downgrade check, deterministic LWW sync conflict merger, and HTTPS-only URL guard (blocking loopback/private/metadata hosts).

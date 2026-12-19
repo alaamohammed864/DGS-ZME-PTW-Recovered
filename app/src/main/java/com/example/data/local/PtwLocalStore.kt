@@ -996,4 +996,49 @@ class PtwLocalStore(
         }
         restoredCount
     }
+
+    // ------------------------------------------------------------------
+    // Phase (ب2): Saved 3D Viewpoints per Zone (Item 22)
+    // ------------------------------------------------------------------
+
+    suspend fun loadSavedViewpoints(): List<com.example.core.glb.GlbEngine.SavedViewpoint> = withContext(Dispatchers.IO) {
+        ensureMigratedFromLegacyPrefs()
+        val raw = dao.getPreference("saved_viewpoints_v1") ?: return@withContext emptyList()
+        runCatching {
+            val arr = JSONArray(raw)
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                com.example.core.glb.GlbEngine.SavedViewpoint(
+                    id = o.getString("id"),
+                    zoneId = o.getInt("zoneId"),
+                    name = o.getString("name"),
+                    th = o.getDouble("th").toFloat(),
+                    ph = o.getDouble("ph").toFloat(),
+                    ds = o.getDouble("ds").toFloat(),
+                    tx = o.getDouble("tx").toFloat(),
+                    tz = o.getDouble("tz").toFloat(),
+                    createdAtMs = o.optLong("createdAtMs", 0L)
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    suspend fun saveSavedViewpoints(list: List<com.example.core.glb.GlbEngine.SavedViewpoint>) = withContext(Dispatchers.IO) {
+        val arr = JSONArray()
+        list.forEach { v ->
+            arr.put(
+                JSONObject()
+                    .put("id", v.id)
+                    .put("zoneId", v.zoneId)
+                    .put("name", v.name)
+                    .put("th", v.th.toDouble())
+                    .put("ph", v.ph.toDouble())
+                    .put("ds", v.ds.toDouble())
+                    .put("tx", v.tx.toDouble())
+                    .put("tz", v.tz.toDouble())
+                    .put("createdAtMs", v.createdAtMs)
+            )
+        }
+        dao.insertPreference(AppPreferenceEntity("saved_viewpoints_v1", arr.toString()))
+    }
 }

@@ -34,11 +34,16 @@ export const appState = {
   vis: {
     zones: true, equipment: true, labels: true, posTags: false, interArea: true,
     photoStructs: false, baseMap: true, grid: false, pipes: false, proposed: false,
-    isolate: false, explode: false, measureMode: false
+    isolate: false, explode: false, measureMode: false,
+    sectionPlaneEnabled: false, sectionPlaneY: 8, colorMode: 'CAD', disciplineFilter: 'ALL'
   },
   toolsExpanded: false,
   measurePoints: [],
   hitTargets3D: [],
+  glbMappings: [],
+  eqLayerMap: {},
+  glbManifest: { availableZones: 0, totalZones: 29 },
+  savedViewpoints: [],
   // 2D Map & GPS state
   mapView: { x: 2190, y: 1240, scale: 0.3, fitted: false },
   mapSelectedZoneId: 0,
@@ -131,6 +136,7 @@ export async function loadPersisted() {
   }
   if (Array.isArray(parsed.syncConflicts)) appState.syncConflicts = parsed.syncConflicts;
   if (parsed.remoteDatasetMeta) appState.remoteDatasetMeta = parsed.remoteDatasetMeta;
+  if (Array.isArray(parsed.savedViewpoints)) appState.savedViewpoints = parsed.savedViewpoints;
   appState.locale = parsed.locale === 'en' ? 'en' : 'ar';
 
   const cal = Array.isArray(parsed.calibrationPoints) ? parsed.calibrationPoints : [];
@@ -173,7 +179,8 @@ export function savePersisted() {
     securityConfig: appState.securityConfig,
     syncConfig: appState.syncConfig,
     syncConflicts: appState.syncConflicts,
-    remoteDatasetMeta: appState.remoteDatasetMeta
+    remoteDatasetMeta: appState.remoteDatasetMeta,
+    savedViewpoints: appState.savedViewpoints
   });
 }
 

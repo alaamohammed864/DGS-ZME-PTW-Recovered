@@ -78,7 +78,11 @@ data class SceneVisibility(
     val proposed: Boolean = false,
     val isolate: Boolean = false,
     val explode: Boolean = false,
-    val measureMode: Boolean = false
+    val measureMode: Boolean = false,
+    val sectionPlaneEnabled: Boolean = false,
+    val sectionPlaneY: Float = 8f,
+    val colorMode: String = "CAD",
+    val disciplineFilter: String = "ALL"
 )
 
 class Scene3DData(
@@ -919,7 +923,9 @@ fun DrawScope.render3DScene(
     vis: SceneVisibility,
     mapBitmap: Bitmap?,
     measurePoints: List<Pair<Float, Float>>,
-    hitTargetsOut: MutableList<HitTarget2D>
+    hitTargetsOut: MutableList<HitTarget2D>,
+    zoneColorOverrides: Map<Int, Int> = emptyMap(),
+    eqLayerMap: Map<Int, String> = emptyMap()
 ) {
     hitTargetsOut.clear()
     val w = size.width
@@ -963,7 +969,8 @@ fun DrawScope.render3DScene(
                 }
                 if (anyOff) continue
                 path.close()
-                fillPaint.color = applyAlpha(f.colorInt, f.alpha)
+                val baseColor = if (vis.colorMode != "CAD") (zoneColorOverrides[f.zoneId] ?: f.colorInt) else f.colorInt
+                fillPaint.color = applyAlpha(baseColor, if (vis.colorMode != "CAD") 0.50f else f.alpha)
                 nc.drawPath(path, fillPaint)
                 f.strokeInt?.let { stCol ->
                     strokePaint.color = stCol
@@ -983,6 +990,11 @@ fun DrawScope.render3DScene(
         if (f.layer == 2 && !vis.photoStructs) continue
         if (f.layer == 3 && !vis.pipes) continue
         if (f.layer == 4 && !vis.proposed) continue
+        if (vis.disciplineFilter != "ALL" && f.layer == 1) {
+            val lyr = eqLayerMap[f.eqIndex] ?: "MECHANICAL"
+            if (lyr != vis.disciplineFilter) continue
+        }
+        if (vis.sectionPlaneEnabled && f.pts.any { it.y > vis.sectionPlaneY }) continue
 
         val n = f.pts.size
         val sx = FloatArray(n)
@@ -1024,6 +1036,7 @@ fun DrawScope.render3DScene(
         if (l.layer == 1 && !vis.equipment) continue
         if (l.layer == 2 && !vis.photoStructs) continue
         if (l.layer == 4 && !vis.proposed) continue
+        if (vis.sectionPlaneEnabled && (l.a.y > vis.sectionPlaneY || l.b.y > vis.sectionPlaneY)) continue
         if (!proj.project(l.a, tmp)) continue
         val ax = tmp[0]; val ay = tmp[1]; val az = tmp[2]
         if (!proj.project(l.b, tmp)) continue
@@ -1059,7 +1072,10 @@ fun DrawScope.render3DScene(
                 path.moveTo(d.sx[0], d.sy[0])
                 for (i in 1 until d.sx.size) path.lineTo(d.sx[i], d.sy[i])
                 path.close()
-                facePaint.color = shadeAndAlpha(f.colorInt, f.shade, f.alpha)
+                val drawColor = if (vis.colorMode != "CAD" && f.layer == 1 && f.zoneId > 0) {
+                    zoneColorOverrides[f.zoneId] ?: f.colorInt
+                } else f.colorInt
+                facePaint.color = shadeAndAlpha(drawColor, f.shade, f.alpha)
                 nc.drawPath(path, facePaint)
                 if (f.layer == 1) nc.drawPath(path, edgePaint)
             } else if (d.line != null) {

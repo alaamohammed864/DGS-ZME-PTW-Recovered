@@ -46,7 +46,15 @@ fun Scene3DScreen(
     onOpenInterZone: (String) -> Unit,
     onOpenPhoto: (albumId: String, index: Int) -> Unit,
     onFocusMap: (zoneId: Int, eqIndex: Int) -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    glbState: com.example.viewmodel.GlbUiState = com.example.viewmodel.GlbUiState(),
+    permits: List<com.example.core.safety.PermitSafetyEngine.PermitRecord> = emptyList(),
+    calibratedMetersPerUnit: Double? = null,
+    onInspectGlbBytes: (ByteArray) -> com.example.core.glb.GlbEngine.GlbInspection = {
+        com.example.core.glb.GlbEngine.GlbInspection(valid = false, error = "Unavailable")
+    },
+    onSaveViewpoint: (zoneId: Int, name: String, cam: SceneCamera) -> Unit = { _, _, _ -> },
+    onDeleteViewpoint: (id: String) -> Unit = {}
 ) {
     var cam by remember { mutableStateOf(SceneCamera()) }
     var vis by remember { mutableStateOf(SceneVisibility()) }
@@ -210,6 +218,18 @@ fun Scene3DScreen(
                                 }
                             }
                         }
+                        Scene3DPhaseB2Controls(
+                            vis = vis,
+                            onVisChange = { vis = it },
+                            cam = cam,
+                            onCamChange = { cam = it },
+                            selectedZoneId = selectedZoneId,
+                            glbState = glbState,
+                            onInspectGlbBytes = onInspectGlbBytes,
+                            onSaveViewpoint = onSaveViewpoint,
+                            onDeleteViewpoint = onDeleteViewpoint,
+                            onShowMessage = onShowMessage
+                        )
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -289,13 +309,28 @@ fun Scene3DScreen(
                     }
                     .testTag("scene_3d_canvas")
             ) {
+                val colorOverrides = when (vis.colorMode) {
+                    "RISK" -> dataset.zones.associate { z ->
+                        z.id to com.example.core.glb.GlbEngine.riskColorInt(z.id, dataset.hazards[z.id])
+                    }
+                    "PERMIT" -> dataset.zones.associate { z ->
+                        val p = permits.firstOrNull { it.areaId == z.id && it.status.code == "ACTIVE" }
+                            ?: permits.firstOrNull { it.areaId == z.id && it.status.code == "APPROVED" }
+                            ?: permits.firstOrNull { it.areaId == z.id && it.status.code == "DRAFT" }
+                            ?: permits.firstOrNull { it.areaId == z.id }
+                        z.id to com.example.core.glb.GlbEngine.permitStatusColorInt(p?.status?.code)
+                    }
+                    else -> emptyMap()
+                }
                 render3DScene(
                     scene = sceneData,
                     cam = cam,
                     vis = vis,
                     mapBitmap = mapBitmap,
                     measurePoints = measurePoints,
-                    hitTargetsOut = hitTargets
+                    hitTargetsOut = hitTargets,
+                    zoneColorOverrides = colorOverrides,
+                    eqLayerMap = glbState.eqLayerMap
                 )
             }
 
@@ -399,8 +434,10 @@ fun Scene3DScreen(
                                 style = MaterialTheme.typography.bodySmall
                             )
                         } else {
+                            val meters = com.example.core.glb.GlbEngine.worldUnitsToMeters(totalDist.toFloat(), calibratedMetersPerUnit)
+                            val unitNote = if (calibratedMetersPerUnit != null) "م (معاير)" else "م (تقديري)"
                             Text(
-                                "المسافة: %.1f (نقاط: %d)".format(totalDist, measurePoints.size),
+                                "المسافة: %.1f %s (نقاط: %d)".format(meters, unitNote, measurePoints.size),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color(0xFFE11D48)
                             )
@@ -524,7 +561,7 @@ fun Scene3DScreen(
 }
 
 @Composable
-private fun ToolbarChipButton(
+internal fun ToolbarChipButton(
     label: String,
     active: Boolean,
     tag: String,
