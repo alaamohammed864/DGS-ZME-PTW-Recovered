@@ -53,10 +53,10 @@
 ### [و] الجودة والأداء
 | # | البند | Android | Web | ملاحظات |
 |---|---|---|---|---|
-| 45 | اختبارات JUnit/Compose UI وVitest/Playwright | `PLANNED` | `PLANNED` | بعد المرحلة (ب) |
-| 46 | GitHub Actions matrix (build/lint/tests/APK/Vercel) | `PARTIAL` | `PARTIAL` | أُضيف قالب `.github/workflows/ci.yml` جاهز للعمل فور الدفع إلى GitHub |
-| 47 | Baseline Profiles/Macrobenchmark + PWA/SW/Lighthouse | `PLANNED` | `PLANNED` | قيد التنفيذ لاحقاً |
-| 48 | تسجيل الأعطال وسجل تشخيص قابل للتصدير | `PARTIAL` | `PLANNED` | سجل تشخيص GPS متوفر حالياً في Android |
+| 45 | اختبارات JUnit/Compose UI وNode/Playwright | `PARTIAL` | `PARTIAL` | Android: 4 ملفات JUnit (`PlantMathGoldenTest`, `DatasetValidatorTest`, `CrashAndDiagLoggerTest`, `UseCasesTest`) تمر بنجاح؛ اختبارات Compose UI تتطلب جهازاً/محاكياً. Web: `test-web-golden.mjs` و`test-web-suite.mjs` (7/7 ناجحة)؛ قالب Playwright جاهز (`web/tests/e2e/smoke.spec.mjs`) لكنه لم يُشغّل لعدم توفر متصفح/Playwright بالبيئة |
+| 46 | GitHub Actions matrix (build/lint/tests/APK/Vercel) | `PARTIAL` | `PARTIAL` | `.github/workflows/ci.yml` مُرقّى بمصفوفة Android (`testDebugUnitTest`/`lintDebug`/`assembleDebug`) وفحص Web الشامل لكل الوحدات + `sw.js` + `vercel.json` + نشر Vercel اختياري (`VERCEL_TOKEN`)؛ التشغيل الفعلي يتطلب الدفع إلى GitHub |
+| 47 | Baseline Profiles/Macrobenchmark + PWA/SW/Lighthouse | `PARTIAL` | `PARTIAL` | Android: أضيف `androidx.profileinstaller:1.4.1` و`app/src/main/baseline-prof.txt`؛ وحدة Macrobenchmark تتطلب جهازاً فعلياً. Web: أضيف `manifest.webmanifest` و`icons/app.svg` و`sw.js` و`vercel.json` headers و`lighthouse.config.json`؛ قياس Lighthouse الفعلي يتطلب رابط نشر مباشر |
+| 48 | تسجيل الأعطال وسجل تشخيص قابل للتصدير | `DONE` | `DONE` | Android: `CrashAndDiagLogger` (حفظ `last_crash.json` + `UncaughtExceptionHandler` + شريط آخر عطل + تصدير/مشاركة `ACTION_SEND` في شاشة الأذونات). Web: `web/js/core/diagnostics.js` (`window.error`/`unhandledrejection` + `localStorage` + تصدير JSON/TXT ونسخ ومسح في شاشة التدقيق) |
 
 ### [ج] الخريطة وGPS
 | # | البند | Android | Web | ملاحظات قيد المنصة |

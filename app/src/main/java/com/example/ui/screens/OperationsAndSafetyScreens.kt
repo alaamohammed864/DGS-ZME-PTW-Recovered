@@ -578,24 +578,69 @@ fun PermissionsSettingsScreen(
             }
         }
         item {
-            CollapsibleInfoCard("سجل التشخيص (${uiState.diagLogs.size})", "GPS & App Diagnostic Log", initiallyExpanded = false) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            val lastCrash = remember(uiState.diagLogs.size) {
+                com.example.core.diagnostics.CrashAndDiagLogger.getLastCrashSummary()
+            }
+            val totalCount = com.example.core.diagnostics.CrashAndDiagLogger.buffer.getEntries().size
+            CollapsibleInfoCard("سجل التشخيص والأعطال ($totalCount)", "Crash & Diagnostic Log", initiallyExpanded = lastCrash != null) {
+                if (lastCrash != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "آخر عطل مسجّل (Last Crash)",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                            Text(
+                                lastCrash,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            val report = com.example.core.diagnostics.CrashAndDiagLogger.buildExportText()
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, "DGS ZME PTW Diagnostic Report")
+                                putExtra(Intent.EXTRA_TEXT, report)
+                            }
+                            runCatching {
+                                context.startActivity(Intent.createChooser(sendIntent, "تصدير سجل التشخيص"))
+                            }.onFailure {
+                                onShowMessage("تعذّر فتح نافذة المشاركة")
+                            }
+                        },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("diag_export_btn")
+                    ) { Text("تصدير التقرير") }
                     OutlinedButton(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("DiagLog", uiState.diagLogs.joinToString("\n")))
-                            onShowMessage("تم نسخ سجل التشخيص")
+                            cm.setPrimaryClip(ClipData.newPlainText("DiagLog", com.example.core.diagnostics.CrashAndDiagLogger.buildExportText()))
+                            onShowMessage("تم نسخ سجل التشخيص الكامل")
                         },
-                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                    ) { Text("نسخ السجل") }
-                    OutlinedButton(onClick = onClearLogs, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
-                        Text("مسح")
-                    }
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("diag_copy_btn")
+                    ) { Text("نسخ") }
+                    OutlinedButton(
+                        onClick = onClearLogs,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("diag_clear_btn")
+                    ) { Text("مسح") }
                 }
-                if (uiState.diagLogs.isEmpty()) {
+                val combined = com.example.core.diagnostics.CrashAndDiagLogger.buffer.getLines()
+                if (combined.isEmpty() && uiState.diagLogs.isEmpty()) {
                     Text("السجل فارغ.", style = MaterialTheme.typography.bodySmall)
                 } else {
-                    uiState.diagLogs.reversed().forEach { line ->
+                    (if (combined.isNotEmpty()) combined else uiState.diagLogs).reversed().take(60).forEach { line ->
                         Text(line, style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily))
                     }
                 }

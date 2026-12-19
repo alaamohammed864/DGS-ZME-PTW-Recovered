@@ -4,6 +4,7 @@ import { validateDatasets } from './core/validator.js';
 import { initI18n, t } from './core/i18n.js';
 import { parseRouteHash } from './core/router.js';
 import { bindGpsCallbacks } from './core/gps.js';
+import { diagnostics, installGlobalErrorHandlers } from './core/diagnostics.js';
 import { appState, buildNewQuiz, esc, loadPersisted, rebuildRegisterAndAudit, SECTIONS } from './store/state.js';
 import { bindLightboxEvents, closeLightbox } from './ui/lightbox.js';
 import { closeDetailModal, openZoneModal } from './ui/modals.js';
@@ -31,7 +32,29 @@ function applyRoute(route) {
   }
 }
 
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) {
+    diagnostics.setMeta({ swStatus: 'unsupported' });
+    return;
+  }
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    diagnostics.setMeta({ swStatus: 'skipped-insecure-origin' });
+    return;
+  }
+  navigator.serviceWorker.register('./sw.js', { scope: './' })
+    .then(reg => {
+      diagnostics.setMeta({ swStatus: `registered (${reg.active ? 'active' : 'installing'})` });
+      diagnostics.info('PWA', 'Service worker registered');
+    })
+    .catch(err => {
+      diagnostics.setMeta({ swStatus: 'failed' });
+      diagnostics.warn('PWA', `Service worker registration failed: ${err.message}`);
+    });
+}
+
 async function init() {
+  installGlobalErrorHandlers();
+  registerServiceWorker();
   registerShellHooks({
     openZoneModal,
     renderers: {
@@ -91,6 +114,10 @@ async function init() {
 
     const report = validateDatasets(plantData, photosData);
     appState.validationReport = report;
+    diagnostics.setMeta({
+      validation: `schema=${report.schemaVersion}, valid=${report.isValid}, errors=${report.errors.length}, warnings=${report.warnings.length}`
+    });
+    diagnostics.info('Validator', `Dataset validated: v${report.schemaVersion} (warnings=${report.warnings.length})`);
     if (!report.isValid) {
       throw new Error(report.errors.join(' | '));
     }
@@ -121,6 +148,7 @@ async function init() {
       showToast(t('validationWarning', { count: report.warnings.length }));
     }
   } catch (err) {
+    diagnostics.error('Bootstrap', err.message || String(err));
     document.getElementById('loading-overlay').innerHTML = `<div class="loading-card"><h2>${esc(t('loadingError'))}</h2><p>${esc(err.message)}</p></div>`;
   }
 }

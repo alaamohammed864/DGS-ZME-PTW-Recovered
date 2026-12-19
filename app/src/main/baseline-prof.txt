@@ -1,0 +1,20 @@
+# ART Baseline Profile rules for DGS ZME PTW startup & core flows (Item 47)
+# Valid human-readable format for AGP profgen / androidx.profileinstaller.
+# Expand with measured traces using a Macrobenchmark BaselineProfileGenerator module.
+
+HSPLcom/example/PtwApplication;-><init>()V
+HSPLcom/example/PtwApplication;->onCreate()V
+HSPLcom/example/MainActivity;-><init>()V
+HSPLcom/example/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/example/MainActivity;->onNewIntent(Landroid/content/Intent;)V
+HSPLcom/example/core/diagnostics/CrashAndDiagLogger;->install(Landroid/content/Context;Ljava/lang/String;)V
+HSPLcom/example/core/diagnostics/CrashAndDiagLogger;->setValidationSummary(Ljava/lang/String;)V
+HSPLcom/example/data/DatasetValidator;->validate(Ljava/lang/String;Ljava/lang/String;)Lcom/example/data/DatasetValidationReport;
+Lcom/example/core/math/PurePlantMath;
+Lcom/example/data/PlantRepository;
+Lcom/example/data/local/PtwDatabase;
+Lcom/example/data/local/PtwLocalStore;
+Lcom/example/viewmodel/PtwViewModel;
+Lcom/example/viewmodel/MapGpsViewModel;
+Lcom/example/viewmodel/RegisterAuditViewModel;
+Lcom/example/viewmodel/SafetyQuizViewModel;

@@ -1,0 +1,22 @@
+{
+  "name": "DGS ZME PTW — دليل تصاريح العمل",
+  "short_name": "DGS ZME PTW",
+  "description": "الدليل الميداني لتصاريح العمل وخريطة المحطة والمجسم ثلاثي الأبعاد والعمل دون اتصال.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "categories": ["utilities", "productivity", "navigation"],
+  "icons": [
+    {
+      "src": "icons/app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

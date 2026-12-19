@@ -409,6 +409,7 @@ class MapGpsViewModel @Inject constructor(
     }
 
     fun addDiagLog(msg: String) {
+        com.example.core.diagnostics.CrashAndDiagLogger.info("GPS", msg)
         val timeStr = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
         _state.update { st ->
             st.copy(diagLogs = (st.diagLogs + "[$timeStr] $msg").takeLast(120))
@@ -416,6 +417,7 @@ class MapGpsViewModel @Inject constructor(
     }
 
     fun clearDiagLogs() {
+        com.example.core.diagnostics.CrashAndDiagLogger.clearAll()
         _state.update { it.copy(diagLogs = emptyList()) }
     }
 

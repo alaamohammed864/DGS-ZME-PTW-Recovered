@@ -44,7 +44,11 @@ class PlantRepository(private val context: Context) {
     private fun loadDataset(): PlantDataset {
         val plantJson = context.assets.open("plant_data.json").bufferedReader().use { it.readText() }
         val photosJson = context.assets.open("photos.json").bufferedReader().use { it.readText() }
-        validationReport = DatasetValidator.validate(plantJson, photosJson)
+        val report = DatasetValidator.validate(plantJson, photosJson)
+        validationReport = report
+        com.example.core.diagnostics.CrashAndDiagLogger.setValidationSummary(
+            "schema=${report.schemaVersion}, valid=${report.isValid}, errors=${report.errors.size}, warnings=${report.warnings.size}"
+        )
         val root = JSONObject(plantJson)
         val pRoot = JSONObject(photosJson)
 

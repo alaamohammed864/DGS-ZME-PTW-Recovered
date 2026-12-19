@@ -1,5 +1,6 @@
 // GPS, geofence hazard checks, and Helmert calibration controller (Item 9)
 import { PlantMath } from './math.js';
+import { diagnostics } from './diagnostics.js';
 import { appState, savePersisted } from '../store/state.js';
 
 let _showToast = () => {};
@@ -115,6 +116,7 @@ export function startGeolocationWatch(highAccuracy = true) {
       appState.geoStatusNote = err.code === 1
         ? 'تم رفض إذن الموقع — فعّل إذن الموقع في المتصفح ثم أعد المحاولة'
         : `تعذّر GPS: ${err.message}`;
+      diagnostics.warn('GPS', `code=${err.code} highAcc=${highAccuracy} msg=${err.message}`);
       _showToast(appState.geoStatusNote);
       if (appState.section === 'mp') _updateGpsUi();
     },

@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased] — Phase (و): Quality & Performance
+### Added
+- **Crash Logging & Diagnostics (Item 48)**:
+  - Android: `CrashAndDiagLogger` + pure-JVM `DiagLogBuffer` (uncaught exception handler, disk-persisted `last_crash.json`, dataset validation & GPS logs, last-crash banner, and `ACTION_SEND` export/copy/clear in `PermissionsSettingsScreen`).
+  - Web: `web/js/core/diagnostics.js` (`window.error` & `unhandledrejection` capture, `localStorage`-backed ring buffer, SW/validation/GPS logs, JSON/TXT download export, copy, and clear panel in `audit.js`).
+- **Performance & PWA (Item 47)**:
+  - Android: `app/src/main/baseline-prof.txt` and `androidx.profileinstaller:1.4.1` for startup profile optimization.
+  - Web: `web/manifest.webmanifest`, `web/icons/app.svg`, offline-first `web/sw.js` (shell precache, stale-while-revalidate datasets, bounded photo cache), SW registration in `web/js/main.js`, PWA `vercel.json` headers (`no-cache` for `sw.js`, manifest MIME), and `web/lighthouse.config.json`.
+- **Automated Tests (Item 45)**:
+  - Android JVM tests: `DatasetValidatorTest.kt`, `CrashAndDiagLoggerTest.kt`, and `UseCasesTest.kt` alongside `PlantMathGoldenTest.kt`.
+  - Web tests: `scripts/test-web-suite.mjs` (`node:test`: validator, router, i18n key parity, diagnostics, UTM/GPX/CSV, PWA manifest/SW asset existence) and `web/tests/e2e/smoke.spec.mjs` Playwright template.
+
+### Changed
+- `.github/workflows/ci.yml` (Item 46): Upgraded to matrix pipeline covering Android (`testDebugUnitTest`, `lintDebug`, `assembleDebug`), recursive Web ES-module & Service Worker syntax checks, Web golden & unit test suites, JSON config validation, and optional `VERCEL_TOKEN`-gated preview deploy.
+- `web/package.json`: Added `test` and `test:golden` scripts.
+
 ## [Unreleased] — Phase (ب): Architecture
 ### Added
 - **Android DI & Modularity**: Hilt (`@HiltAndroidApp`, `@AndroidEntryPoint`, `AppModule`), 5 domain UseCases (`BuildRegisterAndAuditUseCase`, `ImportRegisterRowsUseCase`, `CalibrationUseCase`, `HazardCheckUseCase`, `QuizGeneratorUseCase`), and 4 feature `@HiltViewModel`s (`PtwViewModel`, `RegisterAuditViewModel`, `MapGpsViewModel`, `SafetyQuizViewModel`).

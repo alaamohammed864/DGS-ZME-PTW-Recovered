@@ -8,6 +8,8 @@
     "sync": "node ../scripts/sync-shared.mjs",
     "sync:check": "node ../scripts/sync-shared.mjs --check",
     "validate": "node ../scripts/validate-data.mjs",
+    "test:golden": "node ../scripts/test-web-golden.mjs",
+    "test": "node --test ../scripts/test-web-suite.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
