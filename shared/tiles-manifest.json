@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "shared/plant_map.png",
+  "worldBounds": {
+    "xMin": 1360,
+    "yMin": 140,
+    "width": 1660,
+    "height": 2200
+  },
+  "sourceSize": {
+    "width": 2490,
+    "height": 3300
+  },
+  "tileSize": 256,
+  "maxZoom": 4,
+  "totalTiles": 182,
+  "levels": [
+    {
+      "z": 0,
+      "width": 156,
+      "height": 207,
+      "cols": 1,
+      "rows": 1,
+      "tiles": 1
+    },
+    {
+      "z": 1,
+      "width": 312,
+      "height": 413,
+      "cols": 2,
+      "rows": 2,
+      "tiles": 4
+    },
+    {
+      "z": 2,
+      "width": 623,
+      "height": 825,
+      "cols": 3,
+      "rows": 4,
+      "tiles": 12
+    },
+    {
+      "z": 3,
+      "width": 1245,
+      "height": 1650,
+      "cols": 5,
+      "rows": 7,
+      "tiles": 35
+    },
+    {
+      "z": 4,
+      "width": 2490,
+      "height": 3300,
+      "cols": 10,
+      "rows": 13,
+      "tiles": 130
+    }
+  ],
+  "fallbackSingleImage": true,
+  "note": "Single high-resolution plant_map.png remains active offline fallback until tile PNGs are generated."
+}

@@ -128,3 +128,151 @@ describe('PWA Manifest & Service Worker Assets', () => {
     }
   });
 });
+
+describe('Phase (ج): Map & GPS Pure Math', () => {
+  it('flags calibration outlier point accurately', () => {
+    const baseLat = 30.4131707;
+    const baseLon = 47.6091658;
+    const dLat100m = 100 / 111320;
+    const pts = [
+      { wx: 1800, wy: 1800, lat: baseLat, lon: baseLon },
+      { wx: 1800, wy: 1618.7, lat: baseLat + dLat100m, lon: baseLon },
+      { wx: 1981.3, wy: 1800, lat: baseLat, lon: baseLon + dLat100m / Math.cos((baseLat * Math.PI) / 180) },
+      { wx: 2100, wy: 1900, lat: baseLat + dLat100m * 3, lon: baseLon }
+    ];
+    const analysis = math.analyzeCalibration(pts);
+    assert.ok(analysis.transform);
+    assert.ok(analysis.rmsMeters > 20);
+    assert.ok(analysis.outlierIndices.includes(3));
+  });
+
+  it('classifies GPS confidence, nearest muster point, downwind flare, and hysteresis', () => {
+    assert.equal(math.gpsConfidence(5, 1000).level, 'EXCELLENT');
+    assert.equal(math.gpsConfidence(15, 1000).level, 'GOOD');
+    assert.equal(math.gpsConfidence(35, 1000).level, 'FAIR');
+    assert.equal(math.gpsConfidence(80, 1000).isWeakOrStale, true);
+    assert.equal(math.gpsConfidence(5, 25000).isWeakOrStale, true);
+
+    const mp1 = math.nearestMusterPoint(1875.7, 1756.0, null);
+    assert.equal(mp1.point.id, 'MP-1');
+    assert.equal(math.nearestMusterPoint(1967, 2100, null).point.id, 'MP-2');
+
+    assert.equal(math.isDownwindOfFlare(math.FLARE_ZONE_26_WX, math.FLARE_ZONE_26_WY + 180, 0, null), true);
+    assert.equal(math.isDownwindOfFlare(math.FLARE_ZONE_26_WX, math.FLARE_ZONE_26_WY + 180, 180, null), false);
+
+    let st = { activeKey: '', pendingKey: '', pendingHits: 0, missCount: 0 };
+    st = math.stepHazardHysteresis(st, '26:2', 2, 3);
+    assert.equal(st.activeKey, '');
+    st = math.stepHazardHysteresis(st, '26:2', 2, 3);
+    assert.equal(st.activeKey, '26:2');
+    st = math.stepHazardHysteresis(st, '', 2, 3);
+    st = math.stepHazardHysteresis(st, '', 2, 3);
+    assert.equal(st.activeKey, '26:2');
+    st = math.stepHazardHysteresis(st, '', 2, 3);
+    assert.equal(st.activeKey, '');
+  });
+});
+
+describe('Phase (د): Permits, SIMOPS, Gas, QR & Quiz', () => {
+  it('detects SIMOPS conflicts, gas thresholds, checklist completion, and quiz bank validity', async () => {
+    const se = await import('../web/js/core/safetyEngine.js');
+    const qr = await import('../web/js/core/qrEncoder.js');
+
+    const conflicts = se.evaluateSimops([
+      { id: '1', permitNo: 'P1', type: 'HOT_WORK', areaId: 17, status: 'ACTIVE' },
+      { id: '2', permitNo: 'P2', type: 'CONFINED_SPACE', areaId: 17, status: 'APPROVED' },
+      { id: '3', permitNo: 'P3', type: 'HOT_WORK', areaId: 17, status: 'DRAFT' }
+    ], { 17: [20, 23] });
+    assert.equal(conflicts.length, 1);
+    assert.equal(conflicts[0].severity, 'CRITICAL');
+
+    assert.equal(se.evaluateGasReading(20.9, 0, 0, 0).level, 'SAFE');
+    assert.equal(se.evaluateGasReading(20.9, 5, 0, 0).level, 'WARNING');
+    assert.equal(se.evaluateGasReading(20.9, 0, 12, 0).level, 'DANGER');
+    assert.equal(se.evaluateGasReading(18.5, 0, 0, 0).level, 'DANGER');
+
+    const hwKeys = se.checklistForType('HOT_WORK').map(i => i.key);
+    assert.equal(se.isChecklistComplete({ type: 'HOT_WORK', checkedKeys: [] }), false);
+    assert.equal(se.isChecklistComplete({ type: 'HOT_WORK', checkedKeys: hwKeys }), true);
+
+    assert.deepEqual(se.scoreQuizAttempt(4, 5, 80), { percent: 80, passed: true });
+    assert.deepEqual(se.scoreQuizAttempt(3, 5, 80), { percent: 60, passed: false });
+
+    const svg = qr.qrToSvg('#/zone/12', 120);
+    assert.ok(svg.includes('<svg') && svg.includes('<rect'));
+    const mat = qr.encodeQr('dgszme://zone/12');
+    assert.equal(mat.length, 25);
+    assert.equal(mat[0][0], true);
+    assert.equal(mat[mat.length - 8][8], true);
+
+    const qb = JSON.parse(fs.readFileSync(path.join(rootDir, 'shared', 'quiz_bank.json'), 'utf8'));
+    assert.ok(qb.levels.length === 3 && qb.questions.length >= 15);
+  });
+});
+
+describe('Phase (هـ): Security, Hash Chain, AES-GCM, ECDSA, Sync & Headers', () => {
+  it('verifies WebCrypto PIN hashing, hash chain tamper detection, AES-GCM backup, ECDSA P-256, LWW sync, and CSP/SRI', async () => {
+    const sec = await import('../web/js/core/security.js');
+
+    const p1 = await sec.hashPinWebCrypto('5192', 10000);
+    const p2 = await sec.hashPinWebCrypto('5192', 10000);
+    assert.notEqual(p1.saltB64, p2.saltB64);
+    assert.equal(await sec.verifyPinWebCrypto('5192', p1), true);
+    assert.equal(await sec.verifyPinWebCrypto('5193', p1), false);
+
+    const e1 = await sec.appendAuditEntry([], { id: 'a1', actorName: 'Ali', actorRole: 'EDITOR', action: 'CREATE', target: 'P1', detail: 'Hot', timestampMs: 1000 });
+    const e2 = await sec.appendAuditEntry([e1], { id: 'a2', actorName: 'Sara', actorRole: 'SUPERVISOR', action: 'APPROVE', target: 'P1', detail: 'OK', timestampMs: 2000 });
+    assert.equal(e1.prevHash, sec.GENESIS_HASH);
+    assert.equal(e2.prevHash, e1.hash);
+    assert.equal((await sec.verifyAuditChain([e1, e2])).valid, true);
+    assert.equal((await sec.verifyAuditChain([{ ...e1, detail: 'tampered' }, e2])).brokenSeq, 1);
+
+    const plain = JSON.stringify({ permits: [{ id: 'p1', title: 'Test' }] });
+    const env = await sec.encryptBackupAesGcm(plain, 'StrongPass#1', 12345, 10000);
+    assert.equal(await sec.decryptBackupAesGcm(env, 'StrongPass#1'), plain);
+    await assert.rejects(() => sec.decryptBackupAesGcm(env, 'WrongPass#2'));
+
+    // ECDSA P-256 signature verification & anti-downgrade
+    const kp = await globalThis.crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const spki = new Uint8Array(await globalThis.crypto.subtle.exportKey('spki', kp.publicKey));
+    const pubB64 = Buffer.from(spki).toString('base64');
+    const payload = '{"schemaVersion":"1.0.0","zones":[]}';
+    const sha = await sec.sha256Hex(payload);
+    const msg = new TextEncoder().encode(`1.0.0|1.2.0|2026-12-18T12:00:00Z|${sha}`);
+    const sigRaw = new Uint8Array(await globalThis.crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, msg));
+    const sigB64 = Buffer.from(sigRaw).toString('base64');
+    assert.equal((await sec.verifySignedDataset({
+      schemaVersion: '1.0.0', datasetVersion: '1.2.0', issuedAt: '2026-12-18T12:00:00Z',
+      payloadJson: payload, expectedSha256: sha, signatureDerB64: sigB64, trustedPublicKeySpkiB64: pubB64, currentDatasetVersion: '1.1.0'
+    })).valid, true);
+    assert.equal((await sec.verifySignedDataset({
+      schemaVersion: '1.0.0', datasetVersion: '1.0.0', issuedAt: '2026-12-18T12:00:00Z',
+      payloadJson: payload, expectedSha256: sha, signatureDerB64: sigB64, trustedPublicKeySpkiB64: pubB64, currentDatasetVersion: '1.1.0'
+    })).valid, false);
+
+    // LWW sync conflict resolution
+    const m = sec.mergeSyncRecords(
+      [{ id: 'p1', entityType: 'permit', updatedAtMs: 100, actorRole: 'EDITOR', deviceId: 'a', payloadJson: '{"s":"DRAFT"}' }],
+      [{ id: 'p1', entityType: 'permit', updatedAtMs: 100, actorRole: 'SUPERVISOR', deviceId: 'b', payloadJson: '{"s":"APPROVED"}' }]
+    );
+    assert.equal(m.merged[0].payloadJson, '{"s":"APPROVED"}');
+    assert.equal(m.conflicts.length, 1);
+
+    // HTTPS-only URL guard
+    assert.equal(sec.validateHttpsUrl('https://sync.example.com').ok, true);
+    assert.equal(sec.validateHttpsUrl('http://sync.example.com').ok, false);
+    assert.equal(sec.validateHttpsUrl('https://127.0.0.1/sync').ok, false);
+    assert.equal(sec.validateHttpsUrl('https://169.254.169.254/latest').ok, false);
+
+    // Verify CSP header in vercel.json and SRI manifest + index.html integrity
+    const vercel = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+    const allHdrs = vercel.headers.flatMap(h => h.headers.map(x => x.key));
+    assert.ok(allHdrs.includes('Content-Security-Policy'));
+    assert.ok(allHdrs.includes('Strict-Transport-Security'));
+    const sri = JSON.parse(fs.readFileSync(path.join(rootDir, 'web', 'sri-manifest.json'), 'utf8'));
+    assert.equal(sri.algorithm, 'sha384');
+    const html = fs.readFileSync(path.join(rootDir, 'web', 'index.html'), 'utf8');
+    assert.ok(html.includes('integrity="sha384-'));
+  });
+});
+

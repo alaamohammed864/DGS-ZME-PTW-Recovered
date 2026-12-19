@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Warning
@@ -137,6 +138,17 @@ fun ZoneDetailModal(
                         arStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.weight(1f)
                     )
+                    IconButton(
+                        onClick = {
+                            runCatching {
+                                val file = com.example.core.safety.PermitPdfGenerator.generateZoneReport(context, dataset, zone, eqs)
+                                com.example.core.safety.PermitPdfGenerator.sharePdf(context, file, "Zone ${zone.id} Safety Report")
+                            }
+                        },
+                        modifier = Modifier.testTag("zone_modal_pdf")
+                    ) {
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = "تصدير تقرير PDF / Export PDF")
+                    }
                     IconButton(
                         onClick = {
                             val deepLink = "dgszme://zone/$zoneId"

@@ -11,6 +11,9 @@ export const SECTIONS = [
   { id: 'rg', icon: '📋', titleAr: 'سجل المعدات (تعديل وتصدير)', titleEn: 'Equipment Register' },
   { id: 'audit', icon: '📊', titleAr: 'تدقيق النموذج الهندسي', titleEn: 'Engineering Model Audit' },
   { id: 'ck', icon: '☑️', titleAr: 'قوائم التحقق', titleEn: 'Checklists' },
+  { id: 'ptw', icon: '📝', titleAr: 'تصاريح العمل وSIMOPS والغاز', titleEn: 'Permits, SIMOPS & Gas' },
+  { id: 'qr', icon: '🔳', titleAr: 'رموز QR والطباعة', titleEn: 'QR Codes & Signage' },
+  { id: 'sec', icon: '🔐', titleAr: 'الأمان والتدقيق والمزامنة', titleEn: 'Security, Audit & Sync' },
   { id: 'sf', icon: '🦺', titleAr: 'السلامة والطوارئ', titleEn: 'Safety & Emergency' },
   { id: 'pg', icon: '📢', titleAr: 'وسوم PA/GA', titleEn: 'PA/GA Tags' },
   { id: 'qz', icon: '❓', titleAr: 'اختبار تدريبي', titleEn: 'Training Quiz' }
@@ -53,6 +56,13 @@ export const appState = {
   trackPoints: [],
   compassHeading: null,
   hazardAlertText: null,
+  hazardHysteresis: { activeKey: '', pendingKey: '', pendingHits: 0, missCount: 0 },
+  hazardConfirmCount: 2,
+  hazardClearCount: 3,
+  windOverlayEnabled: true,
+  windFromDeg: 315,
+  windPanelOpen: false,
+  wakeLockActive: false,
   geoStatusNote: null,
   gpsExpanded: false,
   // Persisted register & checklists
@@ -61,6 +71,24 @@ export const appState = {
   activeModels3d: [],
   auditSummary: null,
   checkedItems: new Set(),
+  // Phase (د): Permits, Gas, JSA, Emergency & Extended Quiz
+  permits: [],
+  gasTests: [],
+  jsaRecords: [],
+  emergencyContacts: [],
+  incidentReports: [],
+  quizAttempts: [],
+  quizBank: [],
+  quizLevel: 'ZONES',
+  traineeName: '',
+  // Phase (هـ): Security, Audit Chain, Sync & Signed Updates
+  activeRole: 'VIEWER',
+  actorName: '',
+  auditChain: [],
+  securityConfig: null,
+  syncConfig: { deviceId: 'web-local', url: '', lastSyncMs: 0 },
+  syncConflicts: [],
+  remoteDatasetMeta: null,
   // Quiz
   quiz: { questions: [], options: [], idx: 0, score: 0, chosen: null, finished: false },
   // Filters
@@ -82,6 +110,27 @@ export async function loadPersisted() {
   }
   if (Array.isArray(parsed.trackPoints)) appState.trackPoints = parsed.trackPoints;
   if (Array.isArray(parsed.checkedItems)) appState.checkedItems = new Set(parsed.checkedItems);
+  if (Array.isArray(parsed.permits)) appState.permits = parsed.permits;
+  if (Array.isArray(parsed.gasTests)) appState.gasTests = parsed.gasTests;
+  if (Array.isArray(parsed.jsaRecords)) appState.jsaRecords = parsed.jsaRecords;
+  if (Array.isArray(parsed.emergencyContacts)) appState.emergencyContacts = parsed.emergencyContacts;
+  if (Array.isArray(parsed.incidentReports)) appState.incidentReports = parsed.incidentReports;
+  if (Array.isArray(parsed.quizAttempts)) appState.quizAttempts = parsed.quizAttempts;
+  if (Array.isArray(parsed.auditChain)) appState.auditChain = parsed.auditChain;
+  if (parsed.securityConfig) {
+    appState.securityConfig = parsed.securityConfig;
+    appState.actorName = parsed.securityConfig.actorName || '';
+  }
+  if (parsed.syncConfig) {
+    appState.syncConfig = parsed.syncConfig;
+  } else {
+    const rnd = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+    appState.syncConfig = { deviceId: `web-${rnd}`, url: '', lastSyncMs: 0 };
+  }
+  if (Array.isArray(parsed.syncConflicts)) appState.syncConflicts = parsed.syncConflicts;
+  if (parsed.remoteDatasetMeta) appState.remoteDatasetMeta = parsed.remoteDatasetMeta;
   appState.locale = parsed.locale === 'en' ? 'en' : 'ar';
 
   const cal = Array.isArray(parsed.calibrationPoints) ? parsed.calibrationPoints : [];
@@ -113,7 +162,18 @@ export function savePersisted() {
     calibrationPoints: appState.calibrationPoints,
     trackPoints: appState.trackPoints,
     checkedItems: appState.checkedItems,
-    locale: getLocale()
+    locale: getLocale(),
+    permits: appState.permits,
+    gasTests: appState.gasTests,
+    jsaRecords: appState.jsaRecords,
+    emergencyContacts: appState.emergencyContacts,
+    incidentReports: appState.incidentReports,
+    quizAttempts: appState.quizAttempts,
+    auditChain: appState.auditChain,
+    securityConfig: appState.securityConfig,
+    syncConfig: appState.syncConfig,
+    syncConflicts: appState.syncConflicts,
+    remoteDatasetMeta: appState.remoteDatasetMeta
   });
 }
 

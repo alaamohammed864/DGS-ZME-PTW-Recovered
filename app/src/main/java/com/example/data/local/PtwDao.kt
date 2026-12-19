@@ -154,4 +154,57 @@ interface PtwDao {
         clearCheckedChecklists()
         if (items.isNotEmpty()) insertCheckedChecklists(items)
     }
+
+    // Phase (د): Permits, Gas Tests, JSA, Incident Reports & Quiz Attempts
+    @Query("SELECT * FROM permits ORDER BY updatedAtMs DESC")
+    suspend fun getAllPermits(): List<PermitEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPermit(entity: PermitEntity)
+
+    @Query("DELETE FROM permits WHERE id = :id")
+    suspend fun deletePermitById(id: String)
+
+    @Query("SELECT * FROM gas_tests ORDER BY timestampMs DESC")
+    suspend fun getAllGasTests(): List<GasTestEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertGasTest(entity: GasTestEntity)
+
+    @Query("DELETE FROM gas_tests WHERE id = :id")
+    suspend fun deleteGasTestById(id: String)
+
+    @Query("SELECT * FROM jsa_records ORDER BY createdAtMs DESC")
+    suspend fun getAllJsaRecords(): List<JsaEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertJsa(entity: JsaEntity)
+
+    @Query("DELETE FROM jsa_records WHERE id = :id")
+    suspend fun deleteJsaById(id: String)
+
+    @Query("SELECT * FROM incident_reports ORDER BY timestampMs DESC")
+    suspend fun getAllIncidentReports(): List<IncidentReportEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertIncidentReport(entity: IncidentReportEntity)
+
+    @Query("SELECT * FROM quiz_attempts ORDER BY timestampMs DESC")
+    suspend fun getAllQuizAttempts(): List<QuizAttemptEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertQuizAttempt(entity: QuizAttemptEntity)
+
+    // Phase (هـ): Append-only SHA-256 Hash-Chain Audit Log
+    @Query("SELECT * FROM audit_chain ORDER BY seq ASC")
+    suspend fun getAllAuditChain(): List<AuditChainEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun appendAuditEntry(entity: AuditChainEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAuditEntries(entries: List<AuditChainEntity>)
+
+    @Query("DELETE FROM audit_chain")
+    suspend fun clearAuditChain()
 }

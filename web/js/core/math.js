@@ -370,9 +370,178 @@ export function parseCsv(text) {
   return rows;
 }
 
+// ------------------------------------------------------------------
+// Phase (ج): GPS, Calibration Outliers, Muster, Wind & Confidence
+// ------------------------------------------------------------------
+
+export function analyzeCalibration(cal) {
+  const tf = solveCalibration(cal);
+  if (!tf) return { transform: null, rmsMeters: 0, maxMeters: 0, residuals: [], outlierIndices: [] };
+  if (cal.length <= 1) {
+    return {
+      transform: tf,
+      rmsMeters: 0,
+      maxMeters: 0,
+      residuals: cal.map((_, index) => ({ index, residualMeters: 0, isOutlier: false })),
+      outlierIndices: []
+    };
+  }
+  const ppm = Math.max(1e-6, Math.hypot(tf.p, tf.q));
+  const rawMeters = cal.map(pt => {
+    const [px, py] = toWorld(pt.lat, pt.lon, tf);
+    return Math.hypot(px - pt.wx, py - pt.wy) / ppm;
+  });
+  const rms = Math.sqrt(rawMeters.reduce((s, v) => s + v * v, 0) / rawMeters.length);
+  const maxMeters = Math.max(...rawMeters);
+  const sorted = rawMeters.slice().sort((a, b) => a - b);
+  const median = sorted.length % 2 === 1
+    ? sorted[Math.floor(sorted.length / 2)]
+    : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+  const medThreshold = Math.max(8.0, median * 2.5);
+  const subRmsList = (cal.length >= 4 && rms > 5.0)
+    ? cal.map((_, index) => {
+        const subset = cal.filter((__, j) => j !== index);
+        const subTf = solveCalibration(subset);
+        if (!subTf) return null;
+        const subPpm = Math.max(1e-6, Math.hypot(subTf.p, subTf.q));
+        const subErrSq = subset.reduce((acc, pt) => {
+          const [px, py] = toWorld(pt.lat, pt.lon, subTf);
+          const e = Math.hypot(px - pt.wx, py - pt.wy) / subPpm;
+          return acc + e * e;
+        }, 0);
+        return Math.sqrt(subErrSq / subset.length);
+      })
+    : [];
+  const validSubRms = subRmsList.filter(v => v !== null);
+  const minSubRms = validSubRms.length > 0 ? Math.min(...validSubRms) : Infinity;
+  const residuals = rawMeters.map((residualMeters, index) => {
+    let isOutlier = false;
+    if (cal.length >= 4 && rms > 5.0) {
+      const subRms = subRmsList[index];
+      if (subRms !== null && subRms !== undefined) {
+        const isCollapse = subRms < rms * 0.45 && subRms <= minSubRms * 1.5 + 0.5;
+        const isResidualOutlier = residualMeters > medThreshold && subRms < rms * 0.70;
+        isOutlier = isCollapse || isResidualOutlier;
+      }
+    } else if (cal.length === 3) {
+      isOutlier = residualMeters > medThreshold;
+    }
+    return { index, residualMeters, isOutlier };
+  });
+  return {
+    transform: tf,
+    rmsMeters: rms,
+    maxMeters,
+    residuals,
+    outlierIndices: residuals.filter(r => r.isOutlier).map(r => r.index)
+  };
+}
+
+export function gpsConfidence(accMeters, ageMs = 0) {
+  const stale = ageMs > 20000;
+  if (stale || accMeters > 45) {
+    const scorePercent = stale ? 15 : accMeters > 90 ? 10 : 25;
+    return {
+      level: 'WEAK',
+      labelAr: stale ? 'إشارة قديمة/متوقفة' : `ضعيف (±${Math.round(accMeters)} م)`,
+      labelEn: stale ? 'Stale signal' : `Weak (±${Math.round(accMeters)} m)`,
+      scorePercent,
+      isWeakOrStale: true
+    };
+  }
+  if (accMeters <= 8) {
+    return { level: 'EXCELLENT', labelAr: `ممتاز (±${Math.round(accMeters)} م)`, labelEn: `Excellent (±${Math.round(accMeters)} m)`, scorePercent: 95, isWeakOrStale: false };
+  }
+  if (accMeters <= 20) {
+    return { level: 'GOOD', labelAr: `جيد (±${Math.round(accMeters)} م)`, labelEn: `Good (±${Math.round(accMeters)} m)`, scorePercent: 76, isWeakOrStale: false };
+  }
+  return { level: 'FAIR', labelAr: `متوسط (±${Math.round(accMeters)} م)`, labelEn: `Fair (±${Math.round(accMeters)} m)`, scorePercent: 50, isWeakOrStale: false };
+}
+
+export const SCHEMATIC_MUSTER_POINTS = [
+  { id: 'MP-1', zoneId: 1, labelAr: 'نقطة تجمع الاستراحة / الإدارة (تخطيطي)', labelEn: 'Admin / Rest Muster (Schematic)', wx: 1875.7, wy: 1756.0, isSchematic: true },
+  { id: 'MP-2', zoneId: 28, labelAr: 'نقطة تجمع البوابة الرئيسية (تخطيطي)', labelEn: 'Main Gate Muster (Schematic)', wx: 1967.0, wy: 2119.0, isSchematic: true }
+];
+
+export const FLARE_ZONE_26_WX = 1776.0;
+export const FLARE_ZONE_26_WY = 343.0;
+
+export function cardinalAr(bearingDeg) {
+  const dirs = ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'];
+  const norm = ((bearingDeg % 360) + 360) % 360;
+  return dirs[Math.floor((norm + 22.5) / 45) % 8];
+}
+
+export function nearestMusterPoint(wx, wy, tf) {
+  const ppm = tf ? Math.hypot(tf.p, tf.q) : DEFAULT_WORLD_UNITS_PER_METER;
+  const safePpm = ppm > 0.05 ? ppm : DEFAULT_WORLD_UNITS_PER_METER;
+  let best = SCHEMATIC_MUSTER_POINTS[0];
+  let bestD = Infinity;
+  for (const mp of SCHEMATIC_MUSTER_POINTS) {
+    const d = Math.hypot(mp.wx - wx, mp.wy - wy);
+    if (d < bestD) { bestD = d; best = mp; }
+  }
+  const dx = best.wx - wx;
+  const dy = best.wy - wy;
+  const distanceMeters = bestD / safePpm;
+  let bearingDeg;
+  if (tf) {
+    const det = tf.p * tf.p + tf.q * tf.q;
+    const east = (tf.p * dx + tf.q * dy) / det;
+    const north = (tf.q * dx - tf.p * dy) / det;
+    bearingDeg = ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  } else {
+    bearingDeg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+  }
+  return { point: best, distanceMeters, bearingDeg, cardinalAr: cardinalAr(bearingDeg) };
+}
+
+export function isDownwindOfFlare(wx, wy, windFromDeg, tf, maxDistanceMeters = 260, halfAngleDeg = 32) {
+  const ppm = tf ? Math.hypot(tf.p, tf.q) : DEFAULT_WORLD_UNITS_PER_METER;
+  const safePpm = ppm > 0.05 ? ppm : DEFAULT_WORLD_UNITS_PER_METER;
+  const dx = wx - FLARE_ZONE_26_WX;
+  const dy = wy - FLARE_ZONE_26_WY;
+  const distM = Math.hypot(dx, dy) / safePpm;
+  if (distM > maxDistanceMeters || distM < 1) return false;
+  const blowToDeg = (windFromDeg + 180) % 360;
+  let userDeg;
+  if (tf) {
+    const det = tf.p * tf.p + tf.q * tf.q;
+    const east = (tf.p * dx + tf.q * dy) / det;
+    const north = (tf.q * dx - tf.p * dy) / det;
+    userDeg = ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
+  } else {
+    userDeg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+  }
+  const diff = Math.abs(((userDeg - blowToDeg + 540) % 360) - 180);
+  return diff <= halfAngleDeg;
+}
+
+export function stepHazardHysteresis(state, candidateKey, confirmRequired = 2, clearRequired = 3) {
+  const cReq = Math.max(1, confirmRequired);
+  const clrReq = Math.max(1, clearRequired);
+  if (candidateKey) {
+    if (candidateKey === state.activeKey) {
+      return { ...state, pendingKey: '', pendingHits: 0, missCount: 0 };
+    }
+    const hits = state.pendingKey === candidateKey ? state.pendingHits + 1 : 1;
+    if (hits >= cReq) {
+      return { activeKey: candidateKey, pendingKey: '', pendingHits: 0, missCount: 0 };
+    }
+    return { ...state, pendingKey: candidateKey, pendingHits: hits, missCount: 0 };
+  }
+  if (!state.activeKey) return { activeKey: '', pendingKey: '', pendingHits: 0, missCount: 0 };
+  const misses = state.missCount + 1;
+  if (misses >= clrReq) return { activeKey: '', pendingKey: '', pendingHits: 0, missCount: 0 };
+  return { ...state, pendingKey: '', pendingHits: 0, missCount: misses };
+}
+
 export const PlantMath = {
   DEFAULT_WORLD_UNITS_PER_METER,
   DEFAULT_REFERENCE_POINT,
+  SCHEMATIC_MUSTER_POINTS,
+  FLARE_ZONE_26_WX,
+  FLARE_ZONE_26_WY,
   mapPolygon,
   polygonArea,
   pointInPolygon,
@@ -382,6 +551,12 @@ export const PlantMath = {
   toUtm,
   isInsidePlantBounds,
   solveCalibration,
+  analyzeCalibration,
+  gpsConfidence,
+  cardinalAr,
+  nearestMusterPoint,
+  isDownwindOfFlare,
+  stepHazardHysteresis,
   toWorld,
   auditEquipmentType,
   computeOverlapCount,

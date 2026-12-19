@@ -25,7 +25,8 @@ object AppModule {
             context,
             PtwDatabase::class.java,
             "dgs_zme_ptw.db"
-        ).fallbackToDestructiveMigration(dropAllTables = false)
+        ).addMigrations(PtwDatabase.MIGRATION_1_2, PtwDatabase.MIGRATION_2_3)
+            .fallbackToDestructiveMigration(dropAllTables = false)
             .build()
     }
 

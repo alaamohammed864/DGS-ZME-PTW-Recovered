@@ -64,8 +64,7 @@ class MapGpsViewModel @Inject constructor(
     private val recentFixes = mutableListOf<GpsFix>()
     private var badJumpCount = 0
     private var lastHazardTimeMs = 0L
-    private var lastHazardKey = ""
-    private var hazardMissCount = 0
+    private var hazardHysteresis = com.example.core.math.PurePlantMath.HazardHysteresisState()
     private var lastZoneCandidate = 0
     private var lastZoneConfirmCount = 0
     private var currentConfirmedZone = 0
@@ -119,6 +118,7 @@ class MapGpsViewModel @Inject constructor(
         refreshPermissions()
         if (_state.value.gpsOn) {
             locationManager.stopGps()
+            locationManager.stopBackgroundTracking()
             _state.update { it.copy(gpsOn = false, isRecording = false, activeLocationProviders = "") }
             addDiagLog("تم إيقاف GPS بواسطة المستخدم")
         } else {
@@ -158,10 +158,16 @@ class MapGpsViewModel @Inject constructor(
     fun toggleRecordTrack() {
         val next = !_state.value.isRecording
         if (next && !_state.value.gpsOn) toggleGps()
-        _state.update { it.copy(isRecording = next) }
-        if (!next) {
+        val activeNow = next && _state.value.gpsOn
+        _state.update { it.copy(isRecording = activeNow) }
+        if (activeNow) {
+            locationManager.startBackgroundTracking(_state.value.trackPoints.size)
+            addDiagLog("بدء تسجيل المسار مع خدمة الخلفية (ForegroundService)")
+        } else {
+            locationManager.stopBackgroundTracking()
             val snapshot = _state.value.trackPoints
             viewModelScope.launch(Dispatchers.IO) { localStore.saveTrack(snapshot) }
+            addDiagLog("إيقاف تسجيل المسار وحفظ ${snapshot.size} نقطة")
         }
     }
 
@@ -251,8 +257,8 @@ class MapGpsViewModel @Inject constructor(
     private fun evaluateHazard(fix: GpsFix, tf: HelmertTransform) {
         val eval = hazardCheckUseCase(repo.dataset, fix, tf)
         if (!eval.inPlantBounds) {
-            if (lastHazardKey.isNotEmpty()) {
-                lastHazardKey = ""
+            if (hazardHysteresis.activeKey.isNotEmpty()) {
+                hazardHysteresis = com.example.core.math.PurePlantMath.HazardHysteresisState()
                 _state.update { it.copy(hazardAlertText = null) }
             }
             return
@@ -263,7 +269,7 @@ class MapGpsViewModel @Inject constructor(
                 lastZoneCandidate = eval.zoneIdAtFix
                 lastZoneConfirmCount = 1
             }
-            if (lastZoneConfirmCount >= 2) {
+            if (lastZoneConfirmCount >= _state.value.geoPrefs.hazardConfirmCount.coerceAtLeast(1)) {
                 currentConfirmedZone = eval.zoneIdAtFix
                 lastZoneCandidate = 0
                 lastZoneConfirmCount = 0
@@ -273,23 +279,29 @@ class MapGpsViewModel @Inject constructor(
             lastZoneConfirmCount = 0
         }
 
-        if (eval.hazardZoneId > 0 && eval.messageAr != null) {
-            hazardMissCount = 0
-            val key = "${eval.hazardZoneId}:${eval.mode}"
-            if (key != lastHazardKey) {
-                lastHazardKey = key
-                _state.update { it.copy(hazardAlertText = eval.messageAr) }
-                val now = System.currentTimeMillis()
-                if (now - lastHazardTimeMs > 20_000L) {
-                    lastHazardTimeMs = now
-                    if (_state.value.geoPrefs.hazardVibrate) locationManager.vibrateHazard()
-                    if (_state.value.geoPrefs.hazardAlertNotification) {
-                        locationManager.postHazardNotification("PTW — تنبيه موقع", eval.messageAr)
-                    }
+        val prevKey = hazardHysteresis.activeKey
+        val candidateKey = if (eval.hazardZoneId > 0 && eval.messageAr != null) {
+            "${eval.hazardZoneId}:${eval.mode}"
+        } else ""
+        val nextState = com.example.core.math.PurePlantMath.stepHazardHysteresis(
+            state = hazardHysteresis,
+            candidateKey = candidateKey,
+            confirmRequired = _state.value.geoPrefs.hazardConfirmCount,
+            clearRequired = _state.value.geoPrefs.hazardClearCount
+        )
+        hazardHysteresis = nextState
+
+        if (nextState.activeKey.isNotEmpty() && nextState.activeKey != prevKey && eval.messageAr != null) {
+            _state.update { it.copy(hazardAlertText = eval.messageAr) }
+            val now = System.currentTimeMillis()
+            if (now - lastHazardTimeMs > 20_000L) {
+                lastHazardTimeMs = now
+                if (_state.value.geoPrefs.hazardVibrate) locationManager.vibrateHazard()
+                if (_state.value.geoPrefs.hazardAlertNotification) {
+                    locationManager.postHazardNotification("PTW — تنبيه موقع", eval.messageAr)
                 }
             }
-        } else if (lastHazardKey.isNotEmpty() && ++hazardMissCount >= 3) {
-            lastHazardKey = ""
+        } else if (nextState.activeKey.isEmpty() && prevKey.isNotEmpty()) {
             _state.update { it.copy(hazardAlertText = null) }
         }
     }
@@ -425,5 +437,6 @@ class MapGpsViewModel @Inject constructor(
         super.onCleared()
         locationManager.stopGps()
         locationManager.stopCompass()
+        locationManager.stopBackgroundTracking()
     }
 }

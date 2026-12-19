@@ -61,28 +61,36 @@
 ### [ج] الخريطة وGPS
 | # | البند | Android | Web | ملاحظات قيد المنصة |
 |---|---|---|---|---|
-| 23 | UTM 38N + Helmert + RMS + كشف الشواذ | `PLANNED` | `PLANNED` | |
-| 24 | التتبع والشاشة مغلقة | `PLANNED` | `PLANNED` | Android: `ForegroundService(location)` / **قيد الويب:** المتصفح يوقف GPS عند قفل الشاشة؛ البديل: Screen Wake Lock + تحذير واضح للمستخدم |
-| 25 | Hysteresis لتنبيهات 26/29 وحساسية | `PARTIAL` | `PLANNED` | Android لديه تأكيد 2-3 قراءات مبدئي |
-| 26 | تقطيع `plant_map.png` إلى tiles / deep zoom | `PLANNED` | `PLANNED` | |
-| 27 | أقرب نقطة تجمع مع اتجاه بوصلة | `PLANNED` | `PLANNED` | |
-| 28 | طبقة اتجاه الرياح وأثرها على الغاز والمشاعل | `PLANNED` | `PLANNED` | |
-| 29 | دقة GPS ومؤشر ثقة وتحذير ضعف الإشارة | `PARTIAL` | `PARTIAL` | عرض `±acc` متوفر؛ المؤشر البصري التفصيلي قادم |
+| 23 | UTM 38N + Helmert + RMS + كشف الشواذ | `DONE` | `DONE` | تحويل `UTM 38N` + `analyzeCalibration` (RMS وكشف النقاط الشاذة بطريقة leave-one-out RMS collapse للنقاط المؤثرة وmedian لثلاث نقاط) مع شارات الشواذ وعرض قراءة UTM في الشاشتين + اختبارات JUnit وNode ناجحة |
+| 24 | التتبع والشاشة مغلقة | `DONE` | `PARTIAL` | Android: `LocationTrackingService` (`foregroundServiceType="location"`) مع قناة إشعار وزر إيقاف يبدأ/يتوقف بأمر المستخدم. **قيد الويب:** المتصفح يوقف GPS عند قفل الشاشة؛ البديل: Screen Wake Lock API + لافتة تحذير واضحة |
+| 25 | Hysteresis لتنبيهات 26/29 وحساسية | `DONE` | `DONE` | `stepHazardHysteresis` في الوحدتين النقيتين مع إعداد حساسية (`حساس 1/2`، `عادي 2/3`، `محافظ 3/5`) محفوظ في Room وIndexedDB/حالة الويب |
+| 26 | تقطيع `plant_map.png` إلى tiles / deep zoom | `PARTIAL` | `PARTIAL` | أُنشئ سكربت `scripts/slice-map-tiles.mjs` وملف `shared/tiles-manifest.json` (`2490×3300`, `maxZoom=4`, `182` قطعة) وتحسين تنعيم الرسم في الويب (`imageSmoothingQuality='high'`)؛ توليد ملفات PNG الفعلية اختياري بأداة خارجية (ImageMagick/sharp) مع إبقاء الصورة الموحّدة كاحتياط للعمل دون اتصال |
+| 27 | أقرب نقطة تجمع مع اتجاه بوصلة | `DONE` | `DONE` | نقطتا تجمع **تخطيطيتان** (`MP-1` المنطقة 1 الإدارة/الاستراحة، `MP-2` المنطقة 28 البوابة الرئيسية — موثقتان بوضوح كـ *"تخطيطي / Schematic"* حتى المسح الميداني) مع علامات `E2` خضراء وخط مسار متقطع وعرض المسافة والاتجاه بالدرجات والبوصلة |
+| 28 | طبقة اتجاه الرياح وأثرها على الغاز والمشاعل | `DONE` | `DONE` | إدخال يدوي لاتجاه الرياح (مع أزرار سريعة) + رسم مخروط الانتشار من مشعل المنطقة 26 (`1776, 343`) + تنبيه فوري عند التواجد باتجاه الريح (`isDownwindOfFlare`) |
+| 29 | دقة GPS ومؤشر ثقة وتحذير ضعف الإشارة | `DONE` | `DONE` | `gpsConfidence` (`EXCELLENT`/`GOOD`/`FAIR`/`WEAK`) مع شريط ثقة بصري وتحذير واضح عند ضعف الدقة (`>45م`) أو قدم الإشارة (`>20ث`) |
 
 ### [د] وحدة التصاريح والسلامة
-| # | البند | Android | Web |
-|---|---|---|---|
-| 30–38 | التصاريح، SIMOPS، قوائم ديناميكية، سجل الغاز، QR، طوارئ، JSA، PDF، بنك الاختبار الموسّع | `PLANNED` | `PLANNED` |
+| # | البند | Android | Web | ملاحظات / قيد المنصة |
+|---|---|---|---|---|
+| 30 | التصاريح الفعلية ودورة الحالة (`DRAFT→APPROVED→ACTIVE→CLOSED`) | `DONE` | `DONE` | Room v2 (`permits` + `MIGRATION_1_2`) وIndexedDB؛ النوع، المنطقة، المدة، المنفّذ، المصدر، بوابة اكتمال قوائم التحقق قبل `ACTIVE` |
+| 31 | مصفوفة SIMOPS لكشف التعارض في المناطق المتجاورة | `DONE` | `DONE` | تعتمد على رسم الجوار الحقيقي `nn` في `shared/plant_data.json` وتُظهر مصفوفة وتنبيهات التعارض الفوري للعمل الساخن/الفضاء المحصور/الحفر/الكهرباء |
+| 32 | قوائم تحقق ديناميكية حسب نوع التصريح | `DONE` | `DONE` | قوائم `HOT_WORK`, `CONFINED_SPACE`, `EXCAVATION`, `ELECTRICAL`, `GENERAL` داخل التصاريح وشاشة قوائم التحقق؛ البنود الإلزامية تمنع تفعيل التصريح قبل استيفائها |
+| 33 | سجل اختبار الغاز مع حدود LEL/H2S وتنبيه عند التجاوز | `DONE` | `DONE` | Room v2 (`gas_tests`) وIndexedDB؛ تقييم فوري `SAFE`/`WARNING`/`DANGER` لقيم `O2%`, `LEL%`, `H2S ppm`, `CO ppm` مع شارة وتنبيه عند التجاوز |
+| 34 | رموز QR لكل منطقة ومعدة + صفحة طباعة للوحات | `DONE` | `DONE` | مشفّر QR داخلي دون اعتماديات (ISO/IEC 18004 v1–v4 ECC-M) يولّد روابط `dgszme://zone/...` و`#/zone/...` + طباعة A4 للوحات. **ملاحظة:** مسح QR بالكاميرا غير مضمّن في هذه المرحلة |
+| 35 | وحدة طوارئ (أرقام الاتصال، خطوات الإخلاء، بلاغ سريع) | `PARTIAL` | `PARTIAL` | أرقام اتصال **نموذجية قابلة للتعديل** (موسومة بوضوح كـ placeholder) مع `tel:` + خطوات إخلاء تشير إلى نقاط التجمع التخطيطية `MP-1`/`MP-2` + بلاغ حادث سريع يُحفظ محلياً ويُشارك (بلا خادم مركزي بعد) |
+| 36 | نموذج JSA لتحليل المخاطر قابل للتوقيع | `DONE` | `DONE` | خطوات متعددة (النشاط، الخطر، الإجراء الوقائي) + منصتا توقيع لمس (`Canvas`) للمُعدّ والمشرف مع حفظ في Room/IndexedDB |
+| 37 | تقارير PDF لكل منطقة أو تصريح بالشعار والتوقيعات | `DONE` | `DONE` | Android: `PdfDocument` أصلي + مشاركة عبر `FileProvider` (تشكيل RTL العربي يعتمد على خط الجهاز). Web: نافذة طباعة A4 آمنة ضد XSS مع `qrToSvg` وتصديق المتصفح `window.print()` |
+| 38 | اختبار تدريبي موسّع (`quiz_bank.json` + مستويات + سجل + شهادة) | `DONE` | `DONE` | `shared/quiz_bank.json` (`16` سؤالاً ثنائي اللغة في 3 مستويات + مستوى `ZONES` المولّد) + سجل المحاولات محفوظ في Room/IndexedDB + شهادة PDF/قابلة للطباعة عند تحقيق `≥80%` |
 
 ### [هـ] البيانات والأمان
 | # | البند | Android | Web | ملاحظات قيد المنصة |
 |---|---|---|---|---|
-| 39 | أدوار (BiometricPrompt/PIN vs WebCrypto PIN) | `PLANNED` | `PLANNED` | |
-| 40 | سجل تدقيق hash chain | `PLANNED` | `PLANNED` | |
-| 41 | مزامنة offline-first بواجهة خادم واحدة | `PLANNED` | `PLANNED` | يتطلب خادماً خارجياً |
-| 42 | تحديث `plant_data.json` عن بُعد بتوقيع | `PLANNED` | `PLANNED` | |
-| 43 | نسخ احتياطي مشفّر (Backup rules / AES-GCM) | `PLANNED` | `PLANNED` | |
-| 44 | R8/Network Config/FileProvider وCSP/SRI/Secret scan | `PLANNED` | `PLANNED` | |
+| 39 | أدوار (BiometricPrompt/PIN vs WebCrypto PIN) | `DONE` | `DONE` | `VIEWER`/`EDITOR`/`SUPERVISOR` + تجزئة PIN مملّحة `PBKDF2-SHA256` (100,000 دورة) مع إعداد أول بلا رمز افتراضي، وقفل مؤقت بعد 5 محاولات، و`BiometricPrompt` في Android API 28+ مع تسجيل هوية المعدِّل |
+| 40 | سجل تدقيق append-only بسلسلة تجزئة (`SHA-256`) | `DONE` | `DONE` | Room v3 (`audit_chain` + `MIGRATION_2_3`) وIndexedDB؛ أداة تحقق فوري من سلامة السلسلة وكشف أي عبث + تصدير JSON |
+| 41 | مزامنة offline-first بواجهة خادم واحدة + حل تعارضات | `PARTIAL` | `PARTIAL` | العقد الموحّد موثّق في `docs/SYNC_PROTOCOL.md` + عميل HTTPS فقط (`GET /sync/pull`) + دمج LWW مع أولوية المشرف وحفظ سجل التعارضات؛ لا يوجد خادم مزامنة منشور في هذه البيئة (يعمل دون اتصال افتراضياً) |
+| 42 | تحديث `plant_data.json` عن بُعد بتوقيع | `DONE` | `DONE` | تحقق فعلي من `SHA-256` + توقيع `ECDSA P-256` ومنع خفض الإصدار (`anti-downgrade`) بمفتاح عام موثوق (`SPKI Base64`) واستيراد حزم التحديث الموقّعة (يتطلب مفتاح توقيع خاص لدى المشغل) |
+| 43 | نسخ احتياطي واستعادة مشفّرة (Backup rules / AES-GCM) | `DONE` | `DONE` | صيغة `.ptwenc` متبادلة بين Android وWeb بـ `AES-256-GCM` + `PBKDF2-SHA256` (100k) + `backup_rules.xml` و`data_extraction_rules.xml` في أندرويد لاستبعاد التفضيلات المحلية وملفات التصدير المؤقتة |
+| 44 | R8 / Network Config / FileProvider / CSP / SRI | `DONE` | `DONE` | Android: `proguard-rules.pro` وتفعيل `isMinifyEnabled`/`isShrinkResources` في `release` + `network_security_config.xml` (منع HTTP غير المشفّر) + مراجعة `file_paths.xml`. Web: ترويسات CSP وHSTS و`Permissions-Policy` في `vercel.json` + مولّد `scripts/generate-sri.mjs` و`web/sri-manifest.json` وسمات `integrity="sha384-..."` في `web/index.html` |
 
 ### [ب2] المجسم ثلاثي الأبعاد الحقيقي (GLB)
 | # | البند | Android | Web |

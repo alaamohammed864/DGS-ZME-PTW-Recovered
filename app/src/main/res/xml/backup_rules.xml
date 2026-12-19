@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Include user database while excluding transient exports & device-local PIN prefs -->
+    <include domain="database" path="dgs_zme_ptw.db" />
+    <exclude domain="sharedpref" path="dgs_zme_ptw_prefs.xml" />
+    <exclude domain="file" path="exports/" />
+</full-backup-content>

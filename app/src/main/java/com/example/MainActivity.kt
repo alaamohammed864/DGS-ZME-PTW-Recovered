@@ -97,12 +97,16 @@ fun PtwAppRoot(
     shellVm: PtwViewModel = hiltViewModel(),
     mapGpsVm: MapGpsViewModel = hiltViewModel(),
     registerVm: RegisterAuditViewModel = hiltViewModel(),
-    safetyQuizVm: SafetyQuizViewModel = hiltViewModel()
+    safetyQuizVm: SafetyQuizViewModel = hiltViewModel(),
+    permitsVm: com.example.viewmodel.PermitsSafetyViewModel = hiltViewModel(),
+    securityVm: com.example.viewmodel.SecuritySyncViewModel = hiltViewModel()
 ) {
     val shellState by shellVm.shellState.collectAsStateWithLifecycle()
     val mapState by mapGpsVm.state.collectAsStateWithLifecycle()
     val regState by registerVm.state.collectAsStateWithLifecycle()
     val sqState by safetyQuizVm.state.collectAsStateWithLifecycle()
+    val permitsState by permitsVm.state.collectAsStateWithLifecycle()
+    val securityState by securityVm.state.collectAsStateWithLifecycle()
     val pendingDeepLink by deepLinkZoneFlow.collectAsStateWithLifecycle()
 
     val isEnglish = shellState.appLanguage == "en"
@@ -210,6 +214,20 @@ fun PtwAppRoot(
             registerVm.consumeMessage()
         }
     }
+    LaunchedEffect(permitsState.lastMessage) {
+        val msg = permitsState.lastMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
+            permitsVm.consumeMessage()
+        }
+    }
+    LaunchedEffect(securityState.lastMessage) {
+        val msg = securityState.lastMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg, duration = SnackbarDuration.Short)
+            securityVm.consumeMessage()
+        }
+    }
 
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDir,
@@ -292,6 +310,7 @@ fun PtwAppRoot(
                                     onClick = {
                                         shellVm.navigateTo(section)
                                         if (section == AppSection.PERMISSIONS) mapGpsVm.refreshPermissions()
+                                        if (section == AppSection.SECURITY) securityVm.refresh()
                                         scope.launch { drawerState.close() }
                                     },
                                     modifier = Modifier
@@ -420,6 +439,7 @@ fun PtwAppRoot(
                                         shellVm.navigateTo(AppSection.PERMISSIONS)
                                         mapGpsVm.refreshPermissions()
                                     },
+                                    onUpdatePrefs = { p -> mapGpsVm.updateGeoPrefs(p) },
                                     onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
                                 )
                                 AppSection.PERMISSIONS -> PermissionsSettingsScreen(
@@ -472,13 +492,65 @@ fun PtwAppRoot(
                                     onToggleCheck = { k -> safetyQuizVm.toggleChecklistItem(k) },
                                     onOpenZone = { z -> shellVm.openZoneModal(z) }
                                 )
-                                AppSection.SAFETY -> SafetyEmergencyScreen(dataset = ds)
+                                AppSection.PERMITS -> PermitsSafetyScreen(
+                                    dataset = ds,
+                                    state = permitsState,
+                                    onCreatePermit = { type, areaId, title, contractor, source, dur, notes ->
+                                        permitsVm.createPermit(type, areaId, title, contractor, source, dur, notes)
+                                    },
+                                    onToggleChecklist = { pid, k -> permitsVm.togglePermitChecklistItem(pid, k) },
+                                    onTransitionPermit = { pid, st, by -> permitsVm.transitionPermit(pid, st, by) },
+                                    onDeletePermit = { pid -> permitsVm.deletePermit(pid) },
+                                    onRecordGasTest = { a, pNo, o2, lel, h2s, co, tester, dev ->
+                                        permitsVm.recordGasTest(a, pNo, o2, lel, h2s, co, tester, dev)
+                                    },
+                                    onDeleteGasTest = { id -> permitsVm.deleteGasTest(id) },
+                                    onSaveJsa = { title, a, pNo, steps, prep, sup, pSig, sSig ->
+                                        permitsVm.saveJsa(title, a, pNo, steps, prep, sup, pSig, sSig)
+                                    },
+                                    onDeleteJsa = { id -> permitsVm.deleteJsa(id) },
+                                    onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                                )
+                                AppSection.QR_LABELS -> QrSignageScreen(
+                                    dataset = ds,
+                                    equipmentRows = regState.equipmentRows,
+                                    onOpenZone = { z -> shellVm.openZoneModal(z) },
+                                    onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                                )
+                                AppSection.SECURITY -> SecuritySyncScreen(
+                                    state = securityState,
+                                    onSetupOrUpdatePin = { a, np, cp -> securityVm.setupOrUpdatePin(a, np, cp) },
+                                    onUnlockWithPin = { r, a, p -> securityVm.unlockRoleWithPin(r, a, p) },
+                                    onUnlockBiometric = { r -> securityVm.unlockRoleViaBiometric(r) },
+                                    onLockViewer = { securityVm.lockToViewer() },
+                                    onVerifyAudit = { securityVm.verifyAuditChainNow() },
+                                    onExportAuditJson = { securityVm.exportAuditChainJson() },
+                                    onCreateBackupJson = { pp -> securityVm.createEncryptedBackupEnvelopeJson(pp) },
+                                    onRestoreBackup = { env, pp -> securityVm.restoreEncryptedBackup(env, pp) },
+                                    onSaveTrustedKey = { k -> securityVm.saveTrustedPublicKey(k) },
+                                    onVerifySignedManifest = { m -> securityVm.verifyAndApplySignedManifest(m) },
+                                    onSaveSyncUrl = { u -> securityVm.saveSyncUrl(u) },
+                                    onRunManualSync = { securityVm.runManualSync() },
+                                    onShowMessage = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } }
+                                )
+                                AppSection.SAFETY -> SafetyEmergencyScreen(
+                                    dataset = ds,
+                                    emergencyContacts = permitsState.emergencyContacts,
+                                    incidentReports = permitsState.incidentReports,
+                                    onUpdateContact = { id, ph -> permitsVm.updateEmergencyContact(id, ph) },
+                                    onAddIncident = { a, t, d, r -> permitsVm.addIncidentReport(a, t, d, r) }
+                                )
                                 AppSection.PAGA -> PaGaTagsScreen(dataset = ds)
                                 AppSection.QUIZ -> QuizScreen(
                                     quizState = sqState.quizState,
                                     onAnswer = { zid -> safetyQuizVm.answerQuiz(zid) },
                                     onNext = { safetyQuizVm.nextQuizQuestion() },
-                                    onRestart = { safetyQuizVm.startNewQuiz() }
+                                    onRestart = { safetyQuizVm.startNewQuiz() },
+                                    sqState = sqState,
+                                    onSelectLevel = { safetyQuizVm.selectQuizLevel(it) },
+                                    onTraineeNameChange = { safetyQuizVm.setTraineeName(it) },
+                                    onAnswerBank = { safetyQuizVm.answerBankQuestion(it) },
+                                    onNextBank = { safetyQuizVm.nextBankQuestion() }
                                 )
                             }
                         }
@@ -571,6 +643,9 @@ private fun sectionIcon(section: AppSection): ImageVector {
         AppSection.REGISTER -> Icons.AutoMirrored.Filled.ListAlt
         AppSection.AUDIT -> Icons.Default.Analytics
         AppSection.CHECKLISTS -> Icons.AutoMirrored.Filled.FactCheck
+        AppSection.PERMITS -> Icons.Default.Assignment
+        AppSection.QR_LABELS -> Icons.Default.QrCode2
+        AppSection.SECURITY -> Icons.Default.Security
         AppSection.SAFETY -> Icons.Default.HealthAndSafety
         AppSection.PAGA -> Icons.Default.Campaign
         AppSection.QUIZ -> Icons.Default.Quiz

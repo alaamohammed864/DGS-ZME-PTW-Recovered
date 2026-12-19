@@ -82,6 +82,7 @@ fun Map2DScreen(
     onAveragedGps: () -> Pair<Double, Double>?,
     onRefreshPerms: () -> Unit,
     onGoPermissions: () -> Unit,
+    onUpdatePrefs: (GeoPrefs) -> Unit = {},
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -99,6 +100,14 @@ fun Map2DScreen(
     var pendingCalWorld by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var manualCalDialogOpen by remember { mutableStateOf(false) }
     var gpsStatusExpanded by remember { mutableStateOf(false) }
+    var windPanelOpen by remember { mutableStateOf(false) }
+    val calAnalysis = remember(uiState.calibrationPoints) {
+        com.example.core.math.PurePlantMath.analyzeCalibration(
+            uiState.calibrationPoints.map {
+                com.example.core.math.PurePlantMath.CalPoint(it.wx, it.wy, it.lat, it.lon)
+            }
+        )
+    }
 
     LaunchedEffect(manualCalDialogOpen) {
         if (manualCalDialogOpen) {
@@ -399,7 +408,57 @@ fun Map2DScreen(
                         onClearTrack()
                     }
                 }
+                MapToolBtn(
+                    label = if (uiState.geoPrefs.windOverlayEnabled) "رياح ${uiState.geoPrefs.windFromDeg.toInt()}°" else "الرياح",
+                    active = windPanelOpen || uiState.geoPrefs.windOverlayEnabled,
+                    tag = "map_wind_toggle"
+                ) { windPanelOpen = !windPanelOpen }
+
                 MapToolBtn("الأذونات", active = false, tag = "map_perms_btn") { onGoPermissions() }
+            }
+        }
+
+        // Wind Direction Control Sub-Panel (Item 28)
+        AnimatedVisibility(visible = windPanelOpen) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FilterChip(
+                        selected = uiState.geoPrefs.windOverlayEnabled,
+                        onClick = {
+                            onUpdatePrefs(uiState.geoPrefs.copy(windOverlayEnabled = !uiState.geoPrefs.windOverlayEnabled))
+                        },
+                        label = { Text(if (uiState.geoPrefs.windOverlayEnabled) "مخروط الرياح: مفعّل" else "مخروط الرياح: مطفأ") },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                    )
+                    listOf(
+                        "NW 315°" to 315f,
+                        "N 0°" to 0f,
+                        "NE 45°" to 45f,
+                        "E 90°" to 90f,
+                        "SE 135°" to 135f,
+                        "S 180°" to 180f,
+                        "W 270°" to 270f
+                    ).forEach { (lbl, deg) ->
+                        FilterChip(
+                            selected = abs(uiState.geoPrefs.windFromDeg - deg) < 1f,
+                            onClick = {
+                                onUpdatePrefs(uiState.geoPrefs.copy(windOverlayEnabled = true, windFromDeg = deg))
+                            },
+                            label = { Text(lbl) },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        )
+                    }
+                }
             }
         }
 
@@ -466,15 +525,19 @@ fun Map2DScreen(
                         }
                     }
                     uiState.transform?.let { tf ->
-                        val calStatusText = if (uiState.calibrationPoints.size <= 1) {
-                            "حالة المعايرة: نشطة ✓ (نقطة واحدة بمقياس المخطط) — أضف نقطة ثانية بعيدة ≥50م لأعلى دقة"
-                        } else {
-                            "حالة المعايرة: نشطة ✓ · خطأ RMS ≈ %.1f م".format(tf.errorMeters)
+                        val outlierCount = calAnalysis.outlierIndices.size
+                        val calStatusText = when {
+                            uiState.calibrationPoints.size <= 1 ->
+                                "حالة المعايرة: نشطة ✓ (نقطة واحدة بمقياس المخطط) — أضف نقطة ثانية بعيدة ≥50م لأعلى دقة"
+                            outlierCount > 0 ->
+                                "حالة المعايرة: تحذير ($outlierCount نقطة شاذة) · خطأ RMS ≈ %.1f م (أقصى %.1f م)".format(calAnalysis.rmsMeters, calAnalysis.maxMeters)
+                            else ->
+                                "حالة المعايرة: نشطة ✓ · خطأ RMS ≈ %.1f م (أقصى %.1f م)".format(calAnalysis.rmsMeters, calAnalysis.maxMeters)
                         }
                         Text(
                             text = calStatusText,
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF15803D)
+                            color = if (outlierCount > 0) MaterialTheme.colorScheme.error else Color(0xFF15803D)
                         )
                     }
                     uiState.geoStatusNote?.let { note ->
@@ -492,19 +555,28 @@ fun Map2DScreen(
                                     PlantMath.DEFAULT_REFERENCE_POINT.lat,
                                     PlantMath.DEFAULT_REFERENCE_POINT.lon
                                 ) < 5.0
+                                val isOutlier = idx in calAnalysis.outlierIndices
+                                val resMeters = calAnalysis.residuals.getOrNull(idx)?.residualMeters
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                                    color = if (isOutlier) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, if (isOutlier) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline)
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.padding(start = 8.dp)
                                     ) {
                                         Text(
-                                            if (isRestRef) "الاستراحة #${idx + 1} (${"%.5f".format(cp.lat)}, ${"%.5f".format(cp.lon)})"
-                                            else "#${idx + 1} (${"%.5f".format(cp.lat)}, ${"%.5f".format(cp.lon)})",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily)
+                                            buildString {
+                                                append(if (isRestRef) "الاستراحة #${idx + 1}" else "#${idx + 1}")
+                                                append(" (${"%.5f".format(cp.lat)}, ${"%.5f".format(cp.lon)})")
+                                                if (uiState.calibrationPoints.size >= 2 && resMeters != null) {
+                                                    append(" · ±${"%.1f".format(resMeters)}م")
+                                                }
+                                                if (isOutlier) append(" ⚠شاذة")
+                                            },
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                                            color = if (isOutlier) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
                                         )
                                         IconButton(onClick = { onRemoveCalPoint(idx) }) {
                                             Icon(Icons.Default.Close, contentDescription = "حذف نقطة المعايرة", modifier = Modifier.size(16.dp))
@@ -692,8 +764,67 @@ fun Map2DScreen(
                         nc.drawCircle(sx, sy, 8f * density, fillP)
                     }
 
+                    // Wind direction plume cone from Zone 26 Flare (Item 28)
+                    val tfForOverlays = uiState.transform
+                    if (uiState.geoPrefs.windOverlayEnabled) {
+                        val fSx = w2sX(com.example.core.math.PurePlantMath.FLARE_ZONE_26_WX.toFloat())
+                        val fSy = w2sY(com.example.core.math.PurePlantMath.FLARE_ZONE_26_WY.toFloat())
+                        val ppmW = tfForOverlays?.let { hypot(it.p, it.q).toFloat() }
+                            ?: com.example.core.math.PurePlantMath.DEFAULT_WORLD_UNITS_PER_METER.toFloat()
+                        val coneR = 260f * ppmW * viewScale
+                        val blowToRad = Math.toRadians(((uiState.geoPrefs.windFromDeg + 180f) % 360f).toDouble())
+                        val angDeg = if (tfForOverlays != null) {
+                            val dx = tfForOverlays.p * sin(blowToRad) + tfForOverlays.q * cos(blowToRad)
+                            val dy = tfForOverlays.q * sin(blowToRad) - tfForOverlays.p * cos(blowToRad)
+                            Math.toDegrees(atan2(dy, dx)).toFloat()
+                        } else {
+                            Math.toDegrees(atan2(-cos(blowToRad), sin(blowToRad))).toFloat()
+                        }
+                        fillP.color = 0x2EEA580C
+                        nc.drawArc(RectF(fSx - coneR, fSy - coneR, fSx + coneR, fSy + coneR), angDeg - 32f, 64f, true, fillP)
+                        strokeP.color = 0xAAEA580C.toInt()
+                        strokeP.strokeWidth = 1.8f * density
+                        nc.drawArc(RectF(fSx - coneR, fSy - coneR, fSx + coneR, fSy + coneR), angDeg - 32f, 64f, true, strokeP)
+                        val arrowR = Math.toRadians(angDeg.toDouble())
+                        val ax = fSx + (min(coneR, 90f * density)) * cos(arrowR).toFloat()
+                        val ay = fSy + (min(coneR, 90f * density)) * sin(arrowR).toFloat()
+                        strokeP.strokeWidth = 2.5f * density
+                        nc.drawLine(fSx, fSy, ax, ay, strokeP)
+                        textP.color = 0xFF9A3412.toInt()
+                        textP.textSize = 10f * density
+                        nc.drawText("رياح من ${uiState.geoPrefs.windFromDeg.toInt()}°", ax, ay - 8f * density, textP)
+                    }
+
+                    // Schematic Muster Points (E2) & Nearest route line (Item 27)
+                    com.example.core.math.PurePlantMath.SCHEMATIC_MUSTER_POINTS.forEach { mp ->
+                        val mx = w2sX(mp.wx.toFloat()); val my = w2sY(mp.wy.toFloat())
+                        fillP.color = 0xFF15803D.toInt()
+                        nc.drawCircle(mx, my, 10f * density, fillP)
+                        strokeP.color = 0xFFFFFFFF.toInt()
+                        strokeP.strokeWidth = 2f * density
+                        nc.drawCircle(mx, my, 10f * density, strokeP)
+                        textP.color = 0xFFFFFFFF.toInt()
+                        textP.textSize = 8.5f * density
+                        nc.drawText("E2", mx, my + 3f * density, textP)
+                    }
+
                     // Live GPS position + accuracy halo + heading cone
                     val fix = uiState.gpsFix
+                    if (tf != null && fix?.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
+                        val pureTf = com.example.core.math.PurePlantMath.Helmert(
+                            tf.p, tf.q, tf.tx, tf.ty, tf.originLat, tf.originLon, tf.errorMeters
+                        )
+                        val nearestMp = com.example.core.math.PurePlantMath.nearestMusterPoint(fix.wx, fix.wy, pureTf)
+                        val mpX = w2sX(nearestMp.point.wx.toFloat())
+                        val mpY = w2sY(nearestMp.point.wy.toFloat())
+                        val dashP = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                            style = Paint.Style.STROKE
+                            color = 0xCC15803D.toInt()
+                            strokeWidth = 2.4f * density
+                            pathEffect = android.graphics.DashPathEffect(floatArrayOf(10f * density, 8f * density), 0f)
+                        }
+                        nc.drawLine(w2sX(fix.wx.toFloat()), w2sY(fix.wy.toFloat()), mpX, mpY, dashP)
+                    }
                     if (tf != null && fix?.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
                         val sx = w2sX(fix.wx.toFloat()); val sy = w2sY(fix.wy.toFloat())
                         val ppm = hypot(tf.p, tf.q).toFloat()
@@ -797,10 +928,49 @@ fun Map2DScreen(
                 if (fix == null) {
                     Text("بانتظار قراءة GPS...", style = MaterialTheme.typography.bodySmall)
                 } else {
+                    val utm = com.example.core.math.PurePlantMath.toUtm(fix.lat, fix.lon)
+                    val ageMs = (System.currentTimeMillis() - fix.timeMs).coerceAtLeast(0L)
+                    val conf = com.example.core.math.PurePlantMath.gpsConfidence(fix.acc, ageMs)
+                    val confColor = when (conf.level) {
+                        "EXCELLENT" -> Color(0xFF15803D)
+                        "GOOD" -> Color(0xFF0284C7)
+                        "FAIR" -> Color(0xFFD97706)
+                        else -> MaterialTheme.colorScheme.error
+                    }
                     Text(
                         text = "%.7f, %.7f  (±%.0f م · %s)".format(fix.lat, fix.lon, fix.acc, fix.provider),
                         style = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMonoFontFamily)
                     )
+                    Text(
+                        text = "UTM ${utm.first}N  E ${utm.second.toInt()}  N ${utm.third.toInt()}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    // GPS Confidence bar (Item 29)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { conf.scorePercent / 100f },
+                            color = confColor,
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.weight(1f).height(6.dp)
+                        )
+                        Text(
+                            text = "ثقة الإشارة: ${conf.labelAr}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = confColor
+                        )
+                    }
+                    if (conf.isWeakOrStale) {
+                        Text(
+                            "⚠ إشارة GPS ضعيفة أو متوقفة — لا تعتمد حدود المنطقة لإصدار التصاريح.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                     val inBounds = fix.wx != null && fix.wy != null && PlantMath.isInsidePlantBounds(fix.wx, fix.wy)
                     val distRefM = PlantMath.distanceMeters(
                         fix.lat, fix.lon,
@@ -818,6 +988,29 @@ fun Map2DScreen(
                         }
                     }
                     Text("الموقع: $zName", style = MaterialTheme.typography.bodySmall)
+                    if (inBounds && fix.wx != null && fix.wy != null) {
+                        val pureTf = uiState.transform?.let {
+                            com.example.core.math.PurePlantMath.Helmert(
+                                it.p, it.q, it.tx, it.ty, it.originLat, it.originLon, it.errorMeters
+                            )
+                        }
+                        val muster = com.example.core.math.PurePlantMath.nearestMusterPoint(fix.wx, fix.wy, pureTf)
+                        Text(
+                            "أقرب نقطة تجمع (${muster.point.id} - تخطيطي): ${muster.distanceMeters.toInt()} م · اتجاه ${muster.bearingDeg.toInt()}° (${muster.cardinalAr})",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = Color(0xFF15803D)
+                        )
+                        if (uiState.geoPrefs.windOverlayEnabled && com.example.core.math.PurePlantMath.isDownwindOfFlare(
+                                fix.wx, fix.wy, uiState.geoPrefs.windFromDeg.toDouble(), pureTf
+                            )
+                        ) {
+                            Text(
+                                "⚠ أنت في اتجاه الريح من المشاعل (Zone 26) — راقب الغاز والإشعاع الحراري!",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
                     if (fix.wx == null || fix.wy == null || !inBounds) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -427,4 +427,232 @@ object PurePlantMath {
         }
         return rows
     }
+
+    // ------------------------------------------------------------------
+    // Phase (ج): GPS, Calibration Outliers, Muster, Wind & Confidence
+    // ------------------------------------------------------------------
+
+    data class CalResidual(
+        val index: Int,
+        val residualMeters: Double,
+        val isOutlier: Boolean
+    )
+
+    data class CalibrationAnalysis(
+        val transform: Helmert?,
+        val rmsMeters: Double,
+        val maxMeters: Double,
+        val residuals: List<CalResidual>,
+        val outlierIndices: List<Int>
+    )
+
+    fun analyzeCalibration(cal: List<CalPoint>): CalibrationAnalysis {
+        val tf = solveCalibration(cal)
+            ?: return CalibrationAnalysis(null, 0.0, 0.0, emptyList(), emptyList())
+        if (cal.size <= 1) {
+            return CalibrationAnalysis(
+                transform = tf,
+                rmsMeters = 0.0,
+                maxMeters = 0.0,
+                residuals = cal.indices.map { CalResidual(it, 0.0, false) },
+                outlierIndices = emptyList()
+            )
+        }
+        val ppm = hypot(tf.p, tf.q).coerceAtLeast(1e-6)
+        val rawMeters = cal.map { pt ->
+            val (px, py) = toWorld(pt.lat, pt.lon, tf)
+            hypot(px - pt.wx, py - pt.wy) / ppm
+        }
+        val rms = sqrt(rawMeters.sumOf { it * it } / rawMeters.size)
+        val maxM = rawMeters.maxOrNull() ?: 0.0
+        val sorted = rawMeters.sorted()
+        val median = if (sorted.size % 2 == 1) sorted[sorted.size / 2]
+            else (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2.0
+        val medThreshold = maxOf(8.0, median * 2.5)
+        val subRmsList: List<Double?> = if (cal.size >= 4 && rms > 5.0) {
+            cal.indices.map { idx ->
+                val subset = cal.filterIndexed { j, _ -> j != idx }
+                val subTf = solveCalibration(subset)
+                if (subTf != null) {
+                    val subPpm = hypot(subTf.p, subTf.q).coerceAtLeast(1e-6)
+                    val subErrSq = subset.sumOf { pt ->
+                        val (px, py) = toWorld(pt.lat, pt.lon, subTf)
+                        val e = hypot(px - pt.wx, py - pt.wy) / subPpm
+                        e * e
+                    }
+                    sqrt(subErrSq / subset.size)
+                } else {
+                    null
+                }
+            }
+        } else {
+            emptyList()
+        }
+        val minSubRms = subRmsList.filterNotNull().minOrNull() ?: Double.POSITIVE_INFINITY
+        val residuals = rawMeters.mapIndexed { idx, r ->
+            val isOut = when {
+                cal.size >= 4 && rms > 5.0 -> {
+                    val subRms = subRmsList.getOrNull(idx)
+                    if (subRms != null) {
+                        val isCollapse = subRms < rms * 0.45 && subRms <= minSubRms * 1.5 + 0.5
+                        val isResidualOutlier = r > medThreshold && subRms < rms * 0.70
+                        isCollapse || isResidualOutlier
+                    } else {
+                        false
+                    }
+                }
+                cal.size == 3 -> r > medThreshold
+                else -> false
+            }
+            CalResidual(idx, r, isOut)
+        }
+        return CalibrationAnalysis(
+            transform = tf,
+            rmsMeters = rms,
+            maxMeters = maxM,
+            residuals = residuals,
+            outlierIndices = residuals.filter { it.isOutlier }.map { it.index }
+        )
+    }
+
+    data class GpsConfidenceInfo(
+        val level: String, // EXCELLENT, GOOD, FAIR, WEAK
+        val labelAr: String,
+        val labelEn: String,
+        val scorePercent: Int,
+        val isWeakOrStale: Boolean
+    )
+
+    fun gpsConfidence(accMeters: Float, ageMs: Long): GpsConfidenceInfo {
+        val stale = ageMs > 20_000L
+        if (stale || accMeters > 45f) {
+            val pct = when {
+                stale -> 15
+                accMeters > 90f -> 10
+                else -> 25
+            }
+            val msgAr = if (stale) "إشارة قديمة/متوقفة" else "ضعيف (±${accMeters.toInt()} م)"
+            val msgEn = if (stale) "Stale signal" else "Weak (±${accMeters.toInt()} m)"
+            return GpsConfidenceInfo("WEAK", msgAr, msgEn, pct, true)
+        }
+        return when {
+            accMeters <= 8f -> GpsConfidenceInfo("EXCELLENT", "ممتاز (±${accMeters.toInt()} م)", "Excellent (±${accMeters.toInt()} m)", 95, false)
+            accMeters <= 20f -> GpsConfidenceInfo("GOOD", "جيد (±${accMeters.toInt()} م)", "Good (±${accMeters.toInt()} m)", 76, false)
+            else -> GpsConfidenceInfo("FAIR", "متوسط (±${accMeters.toInt()} م)", "Fair (±${accMeters.toInt()} m)", 50, false)
+        }
+    }
+
+    data class MusterPoint(
+        val id: String,
+        val zoneId: Int,
+        val labelAr: String,
+        val labelEn: String,
+        val wx: Double,
+        val wy: Double,
+        val isSchematic: Boolean = true
+    )
+
+    val SCHEMATIC_MUSTER_POINTS = listOf(
+        MusterPoint("MP-1", 1, "نقطة تجمع الاستراحة / الإدارة (تخطيطي)", "Admin / Rest Muster (Schematic)", 1875.7, 1756.0, true),
+        MusterPoint("MP-2", 28, "نقطة تجمع البوابة الرئيسية (تخطيطي)", "Main Gate Muster (Schematic)", 1967.0, 2119.0, true)
+    )
+
+    data class MusterGuidance(
+        val point: MusterPoint,
+        val distanceMeters: Double,
+        val bearingDeg: Double,
+        val cardinalAr: String
+    )
+
+    fun cardinalAr(bearingDeg: Double): String {
+        val dirs = listOf("شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب")
+        val norm = ((bearingDeg % 360.0) + 360.0) % 360.0
+        val idx = (((norm + 22.5) / 45.0).toInt()) % 8
+        return dirs[idx]
+    }
+
+    fun nearestMusterPoint(wx: Double, wy: Double, tf: Helmert?): MusterGuidance {
+        val ppm = tf?.let { hypot(it.p, it.q) }?.takeIf { it > 0.05 } ?: DEFAULT_WORLD_UNITS_PER_METER
+        val best = SCHEMATIC_MUSTER_POINTS.minByOrNull { hypot(it.wx - wx, it.wy - wy) }
+            ?: SCHEMATIC_MUSTER_POINTS.first()
+        val dx = best.wx - wx
+        val dy = best.wy - wy
+        val distM = hypot(dx, dy) / ppm
+        val deg = if (tf != null) {
+            val det = tf.p * tf.p + tf.q * tf.q
+            val east = (tf.p * dx + tf.q * dy) / det
+            val north = (tf.q * dx - tf.p * dy) / det
+            ((kotlin.math.atan2(east, north) * 180.0 / PI) + 360.0) % 360.0
+        } else {
+            ((kotlin.math.atan2(dx, -dy) * 180.0 / PI) + 360.0) % 360.0
+        }
+        return MusterGuidance(best, distM, deg, cardinalAr(deg))
+    }
+
+    const val FLARE_ZONE_26_WX = 1776.0
+    const val FLARE_ZONE_26_WY = 343.0
+
+    fun isDownwindOfFlare(
+        wx: Double,
+        wy: Double,
+        windFromDeg: Double,
+        tf: Helmert?,
+        maxDistanceMeters: Double = 260.0,
+        halfAngleDeg: Double = 32.0
+    ): Boolean {
+        val ppm = tf?.let { hypot(it.p, it.q) }?.takeIf { it > 0.05 } ?: DEFAULT_WORLD_UNITS_PER_METER
+        val dx = wx - FLARE_ZONE_26_WX
+        val dy = wy - FLARE_ZONE_26_WY
+        val distM = hypot(dx, dy) / ppm
+        if (distM > maxDistanceMeters || distM < 1.0) return false
+
+        val blowToDeg = (windFromDeg + 180.0) % 360.0
+        val userFromFlareDeg = if (tf != null) {
+            val det = tf.p * tf.p + tf.q * tf.q
+            val east = (tf.p * dx + tf.q * dy) / det
+            val north = (tf.q * dx - tf.p * dy) / det
+            ((kotlin.math.atan2(east, north) * 180.0 / PI) + 360.0) % 360.0
+        } else {
+            ((kotlin.math.atan2(dx, -dy) * 180.0 / PI) + 360.0) % 360.0
+        }
+        val diff = abs(((userFromFlareDeg - blowToDeg + 540.0) % 360.0) - 180.0)
+        return diff <= halfAngleDeg
+    }
+
+    data class HazardHysteresisState(
+        val activeKey: String = "",
+        val pendingKey: String = "",
+        val pendingHits: Int = 0,
+        val missCount: Int = 0
+    )
+
+    fun stepHazardHysteresis(
+        state: HazardHysteresisState,
+        candidateKey: String,
+        confirmRequired: Int = 2,
+        clearRequired: Int = 3
+    ): HazardHysteresisState {
+        val cReq = confirmRequired.coerceAtLeast(1)
+        val clrReq = clearRequired.coerceAtLeast(1)
+        return if (candidateKey.isNotEmpty()) {
+            if (candidateKey == state.activeKey) {
+                state.copy(pendingKey = "", pendingHits = 0, missCount = 0)
+            } else {
+                val hits = if (state.pendingKey == candidateKey) state.pendingHits + 1 else 1
+                if (hits >= cReq) {
+                    HazardHysteresisState(activeKey = candidateKey, pendingKey = "", pendingHits = 0, missCount = 0)
+                } else {
+                    state.copy(pendingKey = candidateKey, pendingHits = hits, missCount = 0)
+                }
+            }
+        } else {
+            if (state.activeKey.isEmpty()) {
+                HazardHysteresisState()
+            } else {
+                val misses = state.missCount + 1
+                if (misses >= clrReq) HazardHysteresisState()
+                else state.copy(pendingKey = "", pendingHits = 0, missCount = misses)
+            }
+        }
+    }
 }

@@ -182,11 +182,64 @@ fun ChecklistsScreen(
     onToggleCheck: (String) -> Unit,
     onOpenZone: (Int) -> Unit
 ) {
+    var selectedPermitType by remember { mutableStateOf(com.example.core.safety.PermitSafetyEngine.PermitType.HOT_WORK) }
+    val dynamicItems = remember(selectedPermitType) {
+        com.example.core.safety.PermitSafetyEngine.checklistForType(selectedPermitType)
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "قوائم التحقق الديناميكية حسب نوع التصريح / Dynamic Permit Checklists",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        com.example.core.safety.PermitSafetyEngine.PermitType.entries.forEach { pt ->
+                            FilterChip(
+                                selected = selectedPermitType == pt,
+                                onClick = { selectedPermitType = pt },
+                                label = { Text(pt.labelAr) },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            )
+                        }
+                    }
+                    dynamicItems.forEach { ck ->
+                        val key = "ptw_${ck.key}"
+                        val isDone = checkedItems.contains(key)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clickable { onToggleCheck(key) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(checked = isDone, onCheckedChange = { onToggleCheck(key) })
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(ck.textAr, style = MaterialTheme.typography.bodySmall)
+                                Text(ck.textEn, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                "قوائم التحقق حسب تصنيف المنطقة / Zone Category Checklists",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+            )
+        }
         items(dataset.types.values.toList(), key = { it.code }) { tInfo ->
             val itemsList = dataset.checklists[tInfo.code].orEmpty()
             val zonesOfType = dataset.zones.filter { it.type == tInfo.code }
@@ -239,7 +292,29 @@ fun ChecklistsScreen(
 }
 
 @Composable
-fun SafetyEmergencyScreen(dataset: PlantDataset) {
+fun SafetyEmergencyScreen(
+    dataset: PlantDataset,
+    emergencyContacts: List<com.example.core.safety.PermitSafetyEngine.EmergencyContact> =
+        com.example.core.safety.PermitSafetyEngine.DEFAULT_EMERGENCY_CONTACTS,
+    incidentReports: List<com.example.core.safety.PermitSafetyEngine.IncidentReport> = emptyList(),
+    onUpdateContact: (id: String, newPhone: String) -> Unit = { _, _ -> },
+    onAddIncident: (areaId: Int, typeCode: String, description: String, reporter: String) -> Unit = { _, _, _, _ -> }
+) {
+    val context = LocalContext.current
+    var editingContact by remember { mutableStateOf<com.example.core.safety.PermitSafetyEngine.EmergencyContact?>(null) }
+    var editPhoneText by remember { mutableStateOf("") }
+    var incZoneText by remember { mutableStateOf("17") }
+    var incType by remember { mutableStateOf("FIRE") }
+    var incDesc by remember { mutableStateOf("") }
+    var incReporter by remember { mutableStateOf("") }
+
+    val evacSteps = listOf(
+        "1. أوقف العمل ومصادر الاشتعال والمعدات بأمان فوراً.",
+        "2. راقب اتجاه الرياح (كم الرياح F2) وابتعد عن اتجاه انتشار الغاز/الدخان.",
+        "3. اسلك أقرب مسار هروب محدد (E3) وتجنّب منطقة المشاعل (Zone 26).",
+        "4. توجّه إلى أقرب نقطة تجمع تخطيطية: MP-1 (الإدارة/الاستراحة - منطقة 1) أو MP-2 (البوابة الرئيسية - منطقة 28).",
+        "5. بلّغ مشرف السلامة/CCR وتأكّد من تعداد الفريق (Headcount)."
+    )
     val planNotes = listOf(
         "عرض مسارات الهروب الخارجية متر واحد على الأقل.",
         "طفايات: مسحوق جاف عجلات 50 كغ وأخرى 12 كغ (A,B,C) بغطاء حماية جوية.",
@@ -259,6 +334,134 @@ fun SafetyEmergencyScreen(dataset: PlantDataset) {
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f))
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "أرقام الطوارئ (قابلة للتعديل / Editable Placeholders)",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        "استبدل الأرقام النموذجية بأرقام غرفة التحكم والإطفاء المعتمدة لمحطتك.",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                    emergencyContacts.forEach { c ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(c.roleAr, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+                                Text(
+                                    "${c.phone}${if (c.isPlaceholder) " (نموذجي)" else ""}",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFontFamily)
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    editingContact = c
+                                    editPhoneText = c.phone
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) { Text("تعديل") }
+                            Button(
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${c.phone}")))
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) { Text("اتصال") }
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            CollapsibleInfoCard("خطوات الإخلاء ونقاط التجمع (تخطيطي)", "Evacuation Steps", initiallyExpanded = true) {
+                evacSteps.forEach { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp)) }
+            }
+        }
+        item {
+            Card(border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("بلاغ طوارئ سريع / Quick Incident Report", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf("FIRE" to "حريق", "GAS" to "تسرب غاز", "H2S" to "H2S", "MEDICAL" to "إسعاف", "SPILL" to "انسكاب").forEach { (code, lbl) ->
+                            FilterChip(
+                                selected = incType == code,
+                                onClick = { incType = code },
+                                label = { Text(lbl) },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = incZoneText,
+                            onValueChange = { incZoneText = it.filter(Char::isDigit).take(2) },
+                            label = { Text("المنطقة") },
+                            singleLine = true,
+                            modifier = Modifier.width(100.dp)
+                        )
+                        OutlinedTextField(
+                            value = incReporter,
+                            onValueChange = { incReporter = it },
+                            label = { Text("المبلّغ") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    OutlinedTextField(
+                        value = incDesc,
+                        onValueChange = { incDesc = it },
+                        label = { Text("وصف مختصر للحادث / الموقع") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        onClick = {
+                            val z = (incZoneText.toIntOrNull() ?: 1).coerceIn(1, 29)
+                            val desc = incDesc.trim().ifBlank { "بلاغ طوارئ سريع" }
+                            onAddIncident(z, incType, desc, incReporter)
+                            val msg = "🚨 بلاغ طوارئ DGS ZME PTW\nالنوع: $incType\nالمنطقة: $z\nالمبلّغ: ${incReporter.ifBlank { "-" }}\nالوصف: $desc"
+                            runCatching {
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_SUBJECT, "Emergency Report Zone $z")
+                                            putExtra(Intent.EXTRA_TEXT, msg)
+                                        },
+                                        "مشاركة البلاغ / Share report"
+                                    )
+                                )
+                            }
+                            incDesc = ""
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("quick_incident_btn")
+                    ) {
+                        Text("تسجيل ومشاركة البلاغ السريع")
+                    }
+                    if (incidentReports.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text("آخر البلاغات المحلية (${incidentReports.size}):", style = MaterialTheme.typography.labelSmall)
+                        incidentReports.take(5).forEach { r ->
+                            Text("• [${r.typeCode}] منطقة ${r.areaId}: ${r.description}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
         item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                 Text(
@@ -307,6 +510,34 @@ fun SafetyEmergencyScreen(dataset: PlantDataset) {
                 prePermit.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp)) }
             }
         }
+    }
+
+    editingContact?.let { target ->
+        AlertDialog(
+            onDismissRequest = { editingContact = null },
+            title = { Text("تعديل رقم: ${target.roleAr}") },
+            text = {
+                OutlinedTextField(
+                    value = editPhoneText,
+                    onValueChange = { editPhoneText = it },
+                    label = { Text("رقم الهاتف / الداخلي") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onUpdateContact(target.id, editPhoneText)
+                        editingContact = null
+                    },
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) { Text("حفظ") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingContact = null }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("إلغاء") }
+            }
+        )
     }
 }
 
@@ -357,79 +588,262 @@ fun QuizScreen(
     quizState: QuizState,
     onAnswer: (Int) -> Unit,
     onNext: () -> Unit,
-    onRestart: () -> Unit
+    onRestart: () -> Unit,
+    sqState: com.example.viewmodel.SafetyQuizState = com.example.viewmodel.SafetyQuizState(),
+    onSelectLevel: (String) -> Unit = {},
+    onTraineeNameChange: (String) -> Unit = {},
+    onAnswerBank: (Int) -> Unit = {},
+    onNextBank: () -> Unit = {}
 ) {
-    if (quizState.questions.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        return
-    }
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+    val context = LocalContext.current
+    val level = sqState.selectedLevel
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        if (quizState.finished) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+        item {
+            OutlinedTextField(
+                value = sqState.traineeName,
+                onValueChange = onTraineeNameChange,
+                label = { Text("اسم المتدرب للشهادة / Trainee Name") },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("النتيجة النهائية / Final Score", style = MaterialTheme.typography.titleMedium)
+                listOf(
+                    "ZONES" to "المناطق (توليد)",
+                    "BASIC" to "أساسي",
+                    "INTERMEDIATE" to "متوسط",
+                    "ADVANCED" to "متقدم"
+                ).forEach { (id, lbl) ->
+                    FilterChip(
+                        selected = level == id,
+                        onClick = { onSelectLevel(id) },
+                        label = { Text(lbl) },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("quiz_level_$id")
+                    )
+                }
+            }
+        }
+
+        if (level == "ZONES") {
+            if (quizState.questions.isEmpty()) {
+                item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+            } else if (quizState.finished) {
+                val (pct, passed) = com.example.core.safety.PermitSafetyEngine.scoreQuizAttempt(quizState.score, quizState.questions.size, 80)
+                item {
+                    QuizResultCard(
+                        score = quizState.score,
+                        total = quizState.questions.size,
+                        pct = pct,
+                        passed = passed,
+                        certificate = sqState.latestCertificate,
+                        onRestart = onRestart,
+                        onExportCertificate = { cert ->
+                            runCatching {
+                                val f = com.example.core.safety.PermitPdfGenerator.generateQuizCertificatePdf(context, cert)
+                                com.example.core.safety.PermitPdfGenerator.sharePdf(context, f, "PTW Certificate ${cert.certificateId}")
+                            }
+                        }
+                    )
+                }
+            } else {
+                val q = quizState.questions[quizState.currentIndex]
+                val opts = quizState.optionsByQuestion[quizState.currentIndex]
+                item {
                     Text(
-                        "${quizState.score} / ${quizState.questions.size}",
-                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = JetBrainsMonoFontFamily, fontWeight = FontWeight.Bold),
+                        "السؤال ${quizState.currentIndex + 1} من ${quizState.questions.size}  •  النتيجة: ${quizState.score}",
+                        style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Button(onClick = onRestart, modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("quiz_restart")) {
-                        Text("إعادة الاختبار / Restart Quiz")
+                }
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("أي رقم منطقة يتطابق مع الوصف التالي؟", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(q.nameAr, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Text(q.summaryAr, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                items(opts) { opt ->
+                    val chosen = quizState.selectedOptionZoneId
+                    val bg = when {
+                        chosen == null -> MaterialTheme.colorScheme.surface
+                        opt.id == q.id -> PtwOkGreen.copy(alpha = 0.2f)
+                        opt.id == chosen -> PtwBadRed.copy(alpha = 0.2f)
+                        else -> MaterialTheme.colorScheme.surface
+                    }
+                    OutlinedButton(
+                        onClick = { onAnswer(opt.id) },
+                        enabled = chosen == null,
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = bg),
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).testTag("quiz_opt_${opt.id}")
+                    ) {
+                        Text("المنطقة ${opt.id} — ${opt.nameAr}")
+                    }
+                }
+                if (quizState.selectedOptionZoneId != null) {
+                    item {
+                        Button(
+                            onClick = onNext,
+                            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("quiz_next")
+                        ) {
+                            Text(if (quizState.currentIndex + 1 >= quizState.questions.size) "عرض النتيجة" else "السؤال التالي / Next")
+                        }
                     }
                 }
             }
         } else {
-            val q = quizState.questions[quizState.currentIndex]
-            val opts = quizState.optionsByQuestion[quizState.currentIndex]
+            val bank = sqState.currentBankList
+            if (bank.isEmpty()) {
+                item { Text("لا توجد أسئلة متوفرة لهذا المستوى.", style = MaterialTheme.typography.bodyMedium) }
+            } else if (sqState.bankFinished) {
+                val (pct, passed) = com.example.core.safety.PermitSafetyEngine.scoreQuizAttempt(sqState.bankScore, bank.size, 80)
+                item {
+                    QuizResultCard(
+                        score = sqState.bankScore,
+                        total = bank.size,
+                        pct = pct,
+                        passed = passed,
+                        certificate = sqState.latestCertificate,
+                        onRestart = onRestart,
+                        onExportCertificate = { cert ->
+                            runCatching {
+                                val f = com.example.core.safety.PermitPdfGenerator.generateQuizCertificatePdf(context, cert)
+                                com.example.core.safety.PermitPdfGenerator.sharePdf(context, f, "PTW Certificate ${cert.certificateId}")
+                            }
+                        }
+                    )
+                }
+            } else {
+                val q = bank[sqState.bankIndex]
+                val chosen = sqState.bankSelectedOption
+                item {
+                    Text(
+                        "المستوى: $level · السؤال ${sqState.bankIndex + 1} من ${bank.size} · النتيجة: ${sqState.bankScore}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                item {
+                    Card(modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(q.questionAr, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Text(q.questionEn, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                items(q.optionsAr.indices.toList()) { idx ->
+                    val bg = when {
+                        chosen == null -> MaterialTheme.colorScheme.surface
+                        idx == q.correctIndex -> PtwOkGreen.copy(alpha = 0.2f)
+                        idx == chosen -> PtwBadRed.copy(alpha = 0.2f)
+                        else -> MaterialTheme.colorScheme.surface
+                    }
+                    OutlinedButton(
+                        onClick = { onAnswerBank(idx) },
+                        enabled = chosen == null,
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = bg),
+                        modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp)
+                    ) {
+                        Text(q.optionsAr[idx])
+                    }
+                }
+                if (chosen != null) {
+                    item {
+                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                            Text(q.explanationAr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
+                        }
+                    }
+                    item {
+                        Button(onClick = onNextBank, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
+                            Text(if (sqState.bankIndex + 1 >= bank.size) "عرض النتيجة" else "السؤال التالي / Next")
+                        }
+                    }
+                }
+            }
+        }
+
+        if (sqState.attempts.isNotEmpty()) {
+            item {
+                HorizontalDivider()
+                Text("سجل النتائج (${sqState.attempts.size})", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+            }
+            items(sqState.attempts.take(8), key = { it.id }) { a ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("${a.traineeName} · ${a.level}", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                "${a.score}/${a.total} (${a.percent}%)${if (a.passed) " · شهادة ${a.certificateId}" else " · لم يجتز"}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (a.passed) PtwOkGreen else PtwBadRed
+                            )
+                        }
+                        if (a.passed) {
+                            OutlinedButton(
+                                onClick = {
+                                    runCatching {
+                                        val f = com.example.core.safety.PermitPdfGenerator.generateQuizCertificatePdf(context, a)
+                                        com.example.core.safety.PermitPdfGenerator.sharePdf(context, f, "PTW Certificate ${a.certificateId}")
+                                    }
+                                },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) { Text("شهادة PDF") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuizResultCard(
+    score: Int,
+    total: Int,
+    pct: Int,
+    passed: Boolean,
+    certificate: com.example.core.safety.PermitSafetyEngine.QuizAttemptRecord?,
+    onRestart: () -> Unit,
+    onExportCertificate: (com.example.core.safety.PermitSafetyEngine.QuizAttemptRecord) -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, if (passed) PtwOkGreen else MaterialTheme.colorScheme.primary),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(if (passed) "مبروك! تم اجتياز الاختبار ✓" else "النتيجة النهائية (النجاح ≥ 80%)", style = MaterialTheme.typography.titleMedium)
             Text(
-                "السؤال ${quizState.currentIndex + 1} من ${quizState.questions.size}  •  النتيجة: ${quizState.score}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
+                "$score / $total ($pct%)",
+                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = JetBrainsMonoFontFamily, fontWeight = FontWeight.Bold),
+                color = if (passed) PtwOkGreen else MaterialTheme.colorScheme.primary
             )
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("أي رقم منطقة يتطابق مع الوصف التالي؟", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(q.nameAr, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                    Text(q.summaryAr, style = MaterialTheme.typography.bodyMedium)
+            if (certificate != null) {
+                Text("رقم الشهادة: ${certificate.certificateId}", style = MaterialTheme.typography.labelLarge.copy(fontFamily = JetBrainsMonoFontFamily))
+                Button(onClick = { onExportCertificate(certificate) }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                    Text("إصدار ومشاركة شهادة PDF")
                 }
             }
-
-            opts.forEach { opt ->
-                val chosen = quizState.selectedOptionZoneId
-                val bg = when {
-                    chosen == null -> MaterialTheme.colorScheme.surface
-                    opt.id == q.id -> PtwOkGreen.copy(alpha = 0.2f)
-                    opt.id == chosen -> PtwBadRed.copy(alpha = 0.2f)
-                    else -> MaterialTheme.colorScheme.surface
-                }
-                OutlinedButton(
-                    onClick = { onAnswer(opt.id) },
-                    enabled = chosen == null,
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = bg),
-                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 52.dp).testTag("quiz_opt_${opt.id}")
-                ) {
-                    Text("المنطقة ${opt.id} — ${opt.nameAr}")
-                }
-            }
-
-            if (quizState.selectedOptionZoneId != null) {
-                Button(
-                    onClick = onNext,
-                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).testTag("quiz_next")
-                ) {
-                    Text(if (quizState.currentIndex + 1 >= quizState.questions.size) "عرض النتيجة" else "السؤال التالي / Next")
-                }
+            OutlinedButton(onClick = onRestart, modifier = Modifier.defaultMinSize(minHeight = 48.dp).testTag("quiz_restart")) {
+                Text("إعادة الاختبار / Restart Quiz")
             }
         }
     }
@@ -573,6 +987,31 @@ fun PermissionsSettingsScreen(
                     }
                     PrefSwitchRow("اهتزاز عند تنبيه الخطر", uiState.geoPrefs.hazardVibrate) {
                         onUpdatePrefs(uiState.geoPrefs.copy(hazardVibrate = it))
+                    }
+                    PrefSwitchRow("طبقة اتجاه الرياح والمشاعل", uiState.geoPrefs.windOverlayEnabled) {
+                        onUpdatePrefs(uiState.geoPrefs.copy(windOverlayEnabled = it))
+                    }
+                    Text(
+                        "حساسية منع التذبذب لتنبيهات 26/29 (Hysteresis: تأكيد ${uiState.geoPrefs.hazardConfirmCount} / مسح ${uiState.geoPrefs.hazardClearCount})",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            Triple("حساس (1/2)", 1, 2),
+                            Triple("عادي (2/3)", 2, 3),
+                            Triple("محافظ (3/5)", 3, 5)
+                        ).forEach { (label, cReq, clrReq) ->
+                            val selected = uiState.geoPrefs.hazardConfirmCount == cReq && uiState.geoPrefs.hazardClearCount == clrReq
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    onUpdatePrefs(uiState.geoPrefs.copy(hazardConfirmCount = cReq, hazardClearCount = clrReq))
+                                },
+                                label = { Text(label) },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            )
+                        }
                     }
                 }
             }

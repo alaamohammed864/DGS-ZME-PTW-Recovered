@@ -2,6 +2,7 @@
 import { PlantMath } from '../core/math.js';
 import { t } from '../core/i18n.js';
 import { clearZoneHash, setZoneHash, shareZoneLink } from '../core/router.js';
+import { printZoneReport } from '../core/pdfReport.js';
 import { appState, englishOf, esc, relatedInterGalleries, zoneColor } from '../store/state.js';
 import { openLightbox } from './lightbox.js';
 import { focusMapZone, navigateTo, showToast } from './shell.js';
@@ -44,6 +45,7 @@ export function openZoneModal(zoneId, selectedEqIndex = null) {
         <div style="font-weight:800;font-size:15px;">المنطقة ${z.id} — ${esc(z.nameAr)}</div>
         <div class="card-sub">${esc(englishOf(`المنطقة ${z.id} — ${z.nameAr}`) || '')}</div>
       </div>
+      <button id="dm-pdf" class="btn btn-outline btn-sm" type="button" title="تقرير PDF">PDF</button>
       <button id="dm-share" class="btn btn-outline btn-sm" type="button" title="${esc(t('shareZone'))}">${esc(t('shareZone'))}</button>
       <button id="dm-close" class="icon-btn" type="button" aria-label="${esc(t('menuClose'))}">✕</button>
     </div>
@@ -133,6 +135,7 @@ export function openZoneModal(zoneId, selectedEqIndex = null) {
   `;
   modal.classList.remove('hidden');
   card.querySelector('#dm-close').onclick = closeDetailModal;
+  card.querySelector('#dm-pdf').onclick = () => printZoneReport(ds, z, eqs);
   card.querySelector('#dm-share').onclick = async () => {
     const title = `DGS ZME PTW — المنطقة ${z.id} (${z.nameAr})`;
     const res = await shareZoneLink(z.id, title);

@@ -71,13 +71,28 @@ export async function loadPersistedStateWithMigration() {
     await idbSet('migrated_from_ls_v1', true);
   }
 
-  const [overlay, calibrationPoints, trackPoints, checkedItems, refVersion, locale] = await Promise.all([
+  const [
+    overlay, calibrationPoints, trackPoints, checkedItems, refVersion, locale,
+    permits, gasTests, jsaRecords, emergencyContacts, incidentReports, quizAttempts,
+    auditChain, securityConfig, syncConfig, syncConflicts, remoteDatasetMeta
+  ] = await Promise.all([
     idbGet('overlay'),
     idbGet('calibrationPoints'),
     idbGet('trackPoints'),
     idbGet('checkedItems'),
     idbGet('refVersion'),
-    idbGet('locale')
+    idbGet('locale'),
+    idbGet('permits'),
+    idbGet('gasTests'),
+    idbGet('jsaRecords'),
+    idbGet('emergencyContacts'),
+    idbGet('incidentReports'),
+    idbGet('quizAttempts'),
+    idbGet('auditChain'),
+    idbGet('securityConfig'),
+    idbGet('syncConfig'),
+    idbGet('syncConflicts'),
+    idbGet('remoteDatasetMeta')
   ]);
 
   return {
@@ -86,20 +101,47 @@ export async function loadPersistedStateWithMigration() {
     trackPoints: Array.isArray(trackPoints) ? trackPoints : [],
     checkedItems: Array.isArray(checkedItems) ? checkedItems : [],
     refVersion: refVersion ?? 0,
-    locale: locale === 'en' ? 'en' : 'ar'
+    locale: locale === 'en' ? 'en' : 'ar',
+    permits: Array.isArray(permits) ? permits : [],
+    gasTests: Array.isArray(gasTests) ? gasTests : [],
+    jsaRecords: Array.isArray(jsaRecords) ? jsaRecords : [],
+    emergencyContacts: Array.isArray(emergencyContacts) ? emergencyContacts : null,
+    incidentReports: Array.isArray(incidentReports) ? incidentReports : [],
+    quizAttempts: Array.isArray(quizAttempts) ? quizAttempts : [],
+    auditChain: Array.isArray(auditChain) ? auditChain : [],
+    securityConfig: securityConfig || null,
+    syncConfig: syncConfig || null,
+    syncConflicts: Array.isArray(syncConflicts) ? syncConflicts : [],
+    remoteDatasetMeta: remoteDatasetMeta || null
   };
 }
 
-export async function savePersistedState({ overlay, calibrationPoints, trackPoints, checkedItems, refVersion = 1, locale = 'ar' }) {
+export async function savePersistedState({
+  overlay, calibrationPoints, trackPoints, checkedItems, refVersion = 1, locale = 'ar',
+  permits, gasTests, jsaRecords, emergencyContacts, incidentReports, quizAttempts,
+  auditChain, securityConfig, syncConfig, syncConflicts, remoteDatasetMeta
+}) {
   try {
-    await Promise.all([
+    const writes = [
       idbSet('refVersion', refVersion),
       idbSet('overlay', overlay),
       idbSet('calibrationPoints', calibrationPoints),
       idbSet('trackPoints', trackPoints),
       idbSet('checkedItems', Array.from(checkedItems || [])),
       idbSet('locale', locale)
-    ]);
+    ];
+    if (Array.isArray(permits)) writes.push(idbSet('permits', permits));
+    if (Array.isArray(gasTests)) writes.push(idbSet('gasTests', gasTests));
+    if (Array.isArray(jsaRecords)) writes.push(idbSet('jsaRecords', jsaRecords));
+    if (Array.isArray(emergencyContacts)) writes.push(idbSet('emergencyContacts', emergencyContacts));
+    if (Array.isArray(incidentReports)) writes.push(idbSet('incidentReports', incidentReports));
+    if (Array.isArray(quizAttempts)) writes.push(idbSet('quizAttempts', quizAttempts));
+    if (Array.isArray(auditChain)) writes.push(idbSet('auditChain', auditChain));
+    if (securityConfig !== undefined) writes.push(idbSet('securityConfig', securityConfig));
+    if (syncConfig !== undefined) writes.push(idbSet('syncConfig', syncConfig));
+    if (Array.isArray(syncConflicts)) writes.push(idbSet('syncConflicts', syncConflicts));
+    if (remoteDatasetMeta !== undefined) writes.push(idbSet('remoteDatasetMeta', remoteDatasetMeta));
+    await Promise.all(writes);
   } catch (_) {
     // Fallback safety: do not crash UI if IndexedDB quota is exceeded
   }

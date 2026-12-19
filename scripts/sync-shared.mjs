@@ -17,6 +17,7 @@ const TARGETS = [
 const SYNC_ENTRIES = [
   'plant_data.json',
   'photos.json',
+  'quiz_bank.json',
   'plant_map.png',
   'photos'
 ];

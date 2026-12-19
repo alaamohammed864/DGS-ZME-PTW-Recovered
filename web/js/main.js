@@ -19,6 +19,9 @@ import { renderEquipmentSection } from './features/equipment.js';
 import { renderRegisterSection } from './features/register.js';
 import { renderAuditSection } from './features/audit.js';
 import { renderChecklistsSection } from './features/checklists.js';
+import { renderPermitsSection } from './features/permits.js';
+import { renderQrSection } from './features/qrLabels.js';
+import { renderSecuritySection } from './features/security.js';
 import { renderSafetySection } from './features/safety.js';
 import { renderPaGaSection } from './features/paga.js';
 import { renderQuizSection } from './features/quiz.js';
@@ -65,6 +68,9 @@ async function init() {
       rg: renderRegisterSection,
       audit: renderAuditSection,
       ck: renderChecklistsSection,
+      ptw: renderPermitsSection,
+      qr: renderQrSection,
+      sec: renderSecuritySection,
       sf: renderSafetySection,
       pg: renderPaGaSection,
       qz: renderQuizSection
@@ -105,12 +111,17 @@ async function init() {
   });
 
   try {
-    const [plantRes, photosRes] = await Promise.all([
+    const [plantRes, photosRes, quizRes] = await Promise.all([
       fetch('assets/plant_data.json'),
-      fetch('assets/photos.json')
+      fetch('assets/photos.json'),
+      fetch('assets/quiz_bank.json').catch(() => null)
     ]);
     const plantData = await plantRes.json();
     const photosData = await photosRes.json();
+    if (quizRes && quizRes.ok) {
+      const qb = await quizRes.json();
+      appState.quizBank = Array.isArray(qb.questions) ? qb.questions : [];
+    }
 
     const report = validateDatasets(plantData, photosData);
     appState.validationReport = report;

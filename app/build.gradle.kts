@@ -32,7 +32,8 @@ android {
             signingConfig = signingConfigs.getByName("debugConfig")
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("debugConfig")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -88,7 +89,7 @@ val syncSharedAssets = tasks.register<Copy>("syncSharedAssets") {
     description = "Syncs single-source-of-truth datasets and photos from ../shared into src/main/assets"
     group = "build setup"
     from(rootProject.layout.projectDirectory.dir("shared")) {
-        include("plant_data.json", "photos.json", "plant_map.png", "photos/**")
+        include("plant_data.json", "photos.json", "quiz_bank.json", "plant_map.png", "photos/**")
     }
     into(layout.projectDirectory.dir("src/main/assets"))
 }

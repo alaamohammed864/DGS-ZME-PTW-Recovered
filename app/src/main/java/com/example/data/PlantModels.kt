@@ -11,6 +11,9 @@ enum class AppSection(val id: String, val titleAr: String, val titleEn: String) 
     REGISTER("rg", "سجل المعدات (تعديل وتصدير)", "Equipment Register"),
     AUDIT("audit", "تدقيق النموذج الهندسي", "Engineering Model Audit"),
     CHECKLISTS("ck", "قوائم التحقق", "Checklists"),
+    PERMITS("ptw", "تصاريح العمل وSIMOPS والغاز", "Permits, SIMOPS & Gas"),
+    QR_LABELS("qr", "رموز QR والطباعة", "QR Codes & Signage"),
+    SECURITY("sec", "الأمان والتدقيق والمزامنة", "Security, Audit & Sync"),
     SAFETY("sf", "السلامة والطوارئ", "Safety & Emergency"),
     PAGA("pg", "وسوم PA/GA", "PA/GA Tags"),
     QUIZ("qz", "اختبار تدريبي", "Training Quiz")
@@ -186,7 +189,11 @@ data class GeoPrefs(
     val highAccuracy: Boolean = true,
     val autoResume: Boolean = false,
     val hazardAlertNotification: Boolean = true,
-    val hazardVibrate: Boolean = true
+    val hazardVibrate: Boolean = true,
+    val hazardConfirmCount: Int = 2,
+    val hazardClearCount: Int = 3,
+    val windOverlayEnabled: Boolean = true,
+    val windFromDeg: Float = 315f
 )
 
 data class AreaAuditRow(

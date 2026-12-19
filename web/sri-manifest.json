@@ -1,0 +1,9 @@
+{
+  "algorithm": "sha384",
+  "generatedAt": "2026-12-19T05:03:38.232Z",
+  "assets": {
+    "web/styles.css": "sha384-HEZLR5erqc83pZvunB1Q6d2sHMBurpt7wG6FYvy3HzUetM9ZbA/pO8LuGdJnA6VE",
+    "web/js/scene3d.js": "sha384-MTGB4ME63DLl4QHtWs5BXtq3fOd/R3q87Gcu32ItaB4Vo456+wyaKNSfybB1EpQ4",
+    "web/js/map2d.js": "sha384-uzmSt3URaxHn9eLZSXn74/nia1ADdR2ROPaUDL86dFmuj8YYqfZnZo5SV2BTlv0Y"
+  }
+}

@@ -2,7 +2,9 @@
 import { PlantMath } from '../core/math.js';
 import {
   addCalibrationPoint,
+  releaseScreenWakeLock,
   reprojectCurrentFix,
+  requestScreenWakeLock,
   resetCalibrationToReference,
   toggleGps
 } from '../core/gps.js';
@@ -50,6 +52,17 @@ export function updateGpsUiInPlace() {
     const u = PlantMath.toUtm(fix.lat, fix.lon);
     return `UTM ${u.zone}N ${Math.round(u.easting)}E ${Math.round(u.northing)}N`;
   })() : '';
+  const conf = fix ? PlantMath.gpsConfidence(fix.acc, Math.max(0, Date.now() - (fix.timeMs || Date.now()))) : null;
+  const confCol = conf
+    ? (conf.level === 'EXCELLENT' ? '#15803D' : conf.level === 'GOOD' ? '#0284C7' : conf.level === 'FAIR' ? '#D97706' : 'var(--danger)')
+    : 'var(--text-muted)';
+  const muster = (inBounds && fix && fix.wx != null && fix.wy != null)
+    ? PlantMath.nearestMusterPoint(fix.wx, fix.wy, tf)
+    : null;
+  const downwind = (inBounds && fix && appState.windOverlayEnabled && fix.wx != null && fix.wy != null)
+    ? PlantMath.isDownwindOfFlare(fix.wx, fix.wy, appState.windFromDeg, tf)
+    : false;
+
   el.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <div>
@@ -58,7 +71,18 @@ export function updateGpsUiInPlace() {
       </div>
       ${fix ? `<span class="mono" style="font-size:12px;">${fix.lat.toFixed(7)}, ${fix.lon.toFixed(7)} (±${Math.round(fix.acc)}م)${utmStr ? ` · ${utmStr}` : ''}</span>` : '<span class="card-sub">لا توجد قراءة بعد</span>'}
     </div>
+    ${conf ? `
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <div style="flex:1;height:6px;background:rgba(148,163,184,0.3);border-radius:4px;overflow:hidden;">
+          <div style="width:${conf.scorePercent}%;height:100%;background:${confCol};"></div>
+        </div>
+        <span style="font-size:11px;font-weight:700;color:${confCol};">ثقة الإشارة: ${esc(conf.labelAr)}</span>
+      </div>
+      ${conf.isWeakOrStale ? '<div style="font-size:11px;color:var(--danger);font-weight:600;margin-top:2px;">⚠ إشارة GPS ضعيفة أو متوقفة — لا تعتمد حدود المنطقة لإصدار التصاريح.</div>' : ''}
+    ` : ''}
     <div style="font-size:12px;font-weight:700;color:${zoneCol};margin-top:4px;">${esc(zoneTxt)}</div>
+    ${muster ? `<div style="font-size:11px;font-weight:700;color:#15803D;margin-top:2px;">أقرب نقطة تجمع (${esc(muster.point.id)} - تخطيطي): ${Math.round(muster.distanceMeters)} م · اتجاه ${Math.round(muster.bearingDeg)}° (${esc(muster.cardinalAr)})</div>` : ''}
+    ${downwind ? '<div style="font-size:11px;font-weight:700;color:var(--danger);margin-top:2px;">⚠ أنت في اتجاه الريح من المشاعل (Zone 26) — راقب الغاز والإشعاع الحراري!</div>' : ''}
     ${(!tf || (hasFix && !inBounds)) ? `
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
         <button id="mp-inline-cal-open" class="btn btn-outline btn-sm" type="button">تحديد نقطتي على الخريطة</button>
@@ -99,10 +123,25 @@ export function renderMapSection(root) {
             <button id="mp-gpx-btn" class="chip-btn" type="button">تصدير GPX (${appState.trackPoints.length})</button>
             <button id="mp-clr-trk" class="chip-btn" type="button">مسح المسار</button>
           ` : ''}
+          <button id="mp-wind-btn" class="chip-btn ${appState.windPanelOpen || appState.windOverlayEnabled ? 'active' : ''}" type="button">${appState.windOverlayEnabled ? `رياح ${Math.round(appState.windFromDeg)}°` : 'الرياح'}</button>
         </div>
       </div>
+      ${appState.isRecording ? `<div class="banner-warn" style="background:rgba(2,132,199,0.12);border-color:rgba(2,132,199,0.35);color:#0369A1;">ℹ️ متصفح الويب يوقف GPS عند قفل الشاشة؛ ${appState.wakeLockActive ? 'تم تفعيل منع إطفاء الشاشة (Wake Lock).' : 'أبقِ الشاشة مضاءة أثناء التسجيل (أو استخدم تطبيق أندرويد للتتبع الخلفي).'}</div>` : ''}
       ${appState.hazardAlertText ? `<div class="banner-warn">⚠️ ${esc(appState.hazardAlertText)}</div>` : ''}
-      ${appState.calPanelOpen ? `
+      ${appState.windPanelOpen ? `
+        <div class="sub-panel">
+          <div class="chip-row">
+            <button id="mp-wind-toggle" class="chip-btn ${appState.windOverlayEnabled ? 'active' : ''}" type="button">${appState.windOverlayEnabled ? 'مخروط الرياح: مفعّل' : 'مخروط الرياح: مطفأ'}</button>
+            ${[['NW 315°', 315], ['N 0°', 0], ['NE 45°', 45], ['E 90°', 90], ['SE 135°', 135], ['S 180°', 180], ['W 270°', 270]].map(([lbl, deg]) =>
+              `<button class="chip-btn mp-wind-dir ${Math.abs(appState.windFromDeg - deg) < 1 ? 'active' : ''}" data-deg="${deg}" type="button">${lbl}</button>`
+            ).join('')}
+          </div>
+        </div>
+      ` : ''}
+      ${appState.calPanelOpen ? (() => {
+        const analysis = PlantMath.analyzeCalibration(appState.calibrationPoints);
+        const outCount = analysis.outlierIndices.length;
+        return `
         <div class="sub-panel">
           <div style="font-weight:700;">
             ${appState.pendingCalWorld
@@ -116,16 +155,26 @@ export function renderMapSection(root) {
               <button id="mp-cal-manual" class="btn btn-outline btn-sm" type="button">إدخال Lat / Lon يدوياً</button>
             ` : ''}
           </div>
-          ${appState.transform ? `<div style="color:var(--ok);font-weight:700;font-size:12px;">حالة المعايرة: نشطة ✓ (${appState.calibrationPoints.length <= 1 ? 'مرجع الاستراحة بمقياس المخطط' : `خطأ RMS ≈ ${appState.transform.errorMeters.toFixed(1)} م`})</div>` : ''}
+          ${appState.transform ? `<div style="color:${outCount > 0 ? 'var(--danger)' : 'var(--ok)'};font-weight:700;font-size:12px;">${
+            appState.calibrationPoints.length <= 1
+              ? 'حالة المعايرة: نشطة ✓ (مرجع الاستراحة بمقياس المخطط)'
+              : outCount > 0
+                ? `حالة المعايرة: تحذير (${outCount} نقطة شاذة) · RMS ≈ ${analysis.rmsMeters.toFixed(1)} م (أقصى ${analysis.maxMeters.toFixed(1)} م)`
+                : `حالة المعايرة: نشطة ✓ · RMS ≈ ${analysis.rmsMeters.toFixed(1)} م (أقصى ${analysis.maxMeters.toFixed(1)} م)`
+          }</div>` : ''}
           ${appState.geoStatusNote ? `<div style="color:var(--danger);font-size:12px;">${esc(appState.geoStatusNote)}</div>` : ''}
           ${appState.calibrationPoints.length ? `
             <div class="chip-row">
-              ${appState.calibrationPoints.map((cp, idx) => `<button class="chip-btn mp-del-cal" data-idx="${idx}" type="button">${cp.label ? esc(cp.label) : `نقطة ${idx + 1}`} (${cp.lat.toFixed(5)}, ${cp.lon.toFixed(5)}) ✕</button>`).join('')}
+              ${appState.calibrationPoints.map((cp, idx) => {
+                const isOut = analysis.outlierIndices.includes(idx);
+                const rM = analysis.residuals[idx]?.residualMeters;
+                return `<button class="chip-btn mp-del-cal" data-idx="${idx}" style="${isOut ? 'border-color:var(--danger);color:var(--danger);' : ''}" type="button">${cp.label ? esc(cp.label) : `نقطة ${idx + 1}`} (${cp.lat.toFixed(5)}, ${cp.lon.toFixed(5)})${appState.calibrationPoints.length >= 2 && rM != null ? ` · ±${rM.toFixed(1)}م` : ''}${isOut ? ' ⚠شاذة' : ''} ✕</button>`;
+              }).join('')}
               <button id="mp-cal-clear" class="chip-btn" style="color:var(--danger);" type="button">مسح الكل</button>
             </div>
           ` : ''}
-        </div>
-      ` : ''}
+        </div>`;
+      })() : ''}
       <div class="canvas-wrap">
         <canvas id="map2d-canvas"></canvas>
         <div class="map-fab-col">
@@ -180,7 +229,9 @@ export function renderMapSection(root) {
       transform: appState.transform,
       trackPoints: appState.trackPoints,
       gpsFix: appState.gpsFix,
-      compassHeading: appState.compassHeading
+      compassHeading: appState.compassHeading,
+      windOverlayEnabled: appState.windOverlayEnabled,
+      windFromDeg: appState.windFromDeg
     });
   };
   window._redrawMap2D = draw;
@@ -213,10 +264,29 @@ export function renderMapSection(root) {
 
   root.querySelector('#mp-gps-btn').onclick = toggleGps;
   root.querySelector('#mp-cal-btn').onclick = () => { appState.calPanelOpen = !appState.calPanelOpen; renderMapSection(root); };
-  root.querySelector('#mp-rec-btn').onclick = () => {
+  root.querySelector('#mp-wind-btn')?.addEventListener('click', () => {
+    appState.windPanelOpen = !appState.windPanelOpen;
+    renderMapSection(root);
+  });
+  root.querySelector('#mp-wind-toggle')?.addEventListener('click', () => {
+    appState.windOverlayEnabled = !appState.windOverlayEnabled;
+    renderMapSection(root);
+  });
+  root.querySelectorAll('.mp-wind-dir').forEach(b => b.addEventListener('click', () => {
+    appState.windOverlayEnabled = true;
+    appState.windFromDeg = Number(b.dataset.deg);
+    renderMapSection(root);
+  }));
+  root.querySelector('#mp-rec-btn').onclick = async () => {
     appState.isRecording = !appState.isRecording;
-    if (appState.isRecording && !appState.gpsOn) toggleGps();
-    else renderMapSection(root);
+    if (appState.isRecording) {
+      await requestScreenWakeLock();
+      if (!appState.gpsOn) toggleGps();
+      else renderMapSection(root);
+    } else {
+      await releaseScreenWakeLock();
+      renderMapSection(root);
+    }
   };
   const gpxBtn = root.querySelector('#mp-gpx-btn');
   if (gpxBtn) gpxBtn.onclick = () => {

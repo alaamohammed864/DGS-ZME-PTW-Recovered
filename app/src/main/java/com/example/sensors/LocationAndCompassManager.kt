@@ -321,4 +321,13 @@ class LocationAndCompassManager(private val context: Context) {
         } catch (_: Exception) {
         }
     }
+
+    fun startBackgroundTracking(pointsCount: Int = 0) {
+        if (!hasLocationPermission()) return
+        LocationTrackingService.start(context, pointsCount)
+    }
+
+    fun stopBackgroundTracking() {
+        LocationTrackingService.stop(context)
+    }
 }

@@ -86,19 +86,64 @@ export function onNewGpsPosition(pos) {
 
 export function checkHazardZone(fix) {
   if (!appState.transform || fix.wx == null || fix.wy == null || !PlantMath.isInsidePlantBounds(fix.wx, fix.wy)) {
+    appState.hazardHysteresis = { activeKey: '', pendingKey: '', pendingHits: 0, missCount: 0 };
     appState.hazardAlertText = null;
     return;
   }
-  let alert = null;
+  let candidateKey = '';
+  let candidateMsg = null;
   for (const [hzIdStr, msg] of Object.entries(appState.dataset.hazards || {})) {
     const zp = appState.dataset.zonePolygons[hzIdStr];
     if (!zp) continue;
     if (PlantMath.pointInPolygon(fix.wx, fix.wy, PlantMath.mapPolygon(zp))) {
-      alert = `تنبيه: ${msg}`;
+      candidateKey = `${hzIdStr}:2`;
+      candidateMsg = `تنبيه: ${msg}`;
       break;
     }
   }
-  appState.hazardAlertText = alert;
+  const prevKey = appState.hazardHysteresis?.activeKey || '';
+  const next = PlantMath.stepHazardHysteresis(
+    appState.hazardHysteresis || { activeKey: '', pendingKey: '', pendingHits: 0, missCount: 0 },
+    candidateKey,
+    appState.hazardConfirmCount || 2,
+    appState.hazardClearCount || 3
+  );
+  appState.hazardHysteresis = next;
+  if (next.activeKey && next.activeKey !== prevKey && candidateMsg) {
+    appState.hazardAlertText = candidateMsg;
+    diagnostics.warn('Hazard', candidateMsg);
+  } else if (!next.activeKey && prevKey) {
+    appState.hazardAlertText = null;
+  }
+}
+
+let _wakeLockSentinel = null;
+export async function requestScreenWakeLock() {
+  if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
+    appState.wakeLockActive = false;
+    return false;
+  }
+  try {
+    _wakeLockSentinel = await navigator.wakeLock.request('screen');
+    appState.wakeLockActive = true;
+    _wakeLockSentinel.addEventListener('release', () => {
+      appState.wakeLockActive = false;
+    });
+    diagnostics.info('WakeLock', 'Screen wake lock acquired for track recording');
+    return true;
+  } catch (err) {
+    appState.wakeLockActive = false;
+    diagnostics.warn('WakeLock', `Could not acquire wake lock: ${err.message}`);
+    return false;
+  }
+}
+
+export async function releaseScreenWakeLock() {
+  if (_wakeLockSentinel) {
+    try { await _wakeLockSentinel.release(); } catch (_) {}
+    _wakeLockSentinel = null;
+  }
+  appState.wakeLockActive = false;
 }
 
 export function startGeolocationWatch(highAccuracy = true) {
@@ -138,6 +183,7 @@ export function toggleGps() {
     appState.gpsWatchId = null;
     appState.gpsOn = false;
     appState.isRecording = false;
+    releaseScreenWakeLock();
     _renderSection();
   } else {
     appState.gpsOn = true;

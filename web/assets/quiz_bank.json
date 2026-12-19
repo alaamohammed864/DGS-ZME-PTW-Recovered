@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "1.0.0",
+  "passPercent": 80,
+  "levels": [
+    {
+      "id": "BASIC",
+      "titleAr": "أساسي — المناطق ومفاهيم السلامة",
+      "titleEn": "Basic — Areas & Safety Fundamentals"
+    },
+    {
+      "id": "INTERMEDIATE",
+      "titleAr": "متوسط — التصاريح والعزل والغاز",
+      "titleEn": "Intermediate — Permits, Isolation & Gas"
+    },
+    {
+      "id": "ADVANCED",
+      "titleAr": "متقدم — SIMOPS وH2S والمشاعل",
+      "titleEn": "Advanced — SIMOPS, H2S & Flare Hazards"
+    }
+  ],
+  "questions": [
+    {
+      "id": "b1",
+      "level": "BASIC",
+      "questionAr": "ما اللون/التصنيف الذي تمثله منطقة المشاعل (Zone 26)؟",
+      "questionEn": "What hazard category does the Flare Area (Zone 26) belong to?",
+      "optionsAr": [
+        "مشاعل وإشعاع حراري (fl)",
+        "مساحة مفتوحة (op)",
+        "مياه (wa)",
+        "مدخل ومرافق (gt)"
+      ],
+      "optionsEn": [
+        "Flare & thermal radiation (fl)",
+        "Open area (op)",
+        "Water (wa)",
+        "Gate & facilities (gt)"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "المنطقة 26 مصنفة ضمن مناطق المشاعل ذات مخاطر الإشعاع الحراري وتخضع لتحذير دخول.",
+      "explanationEn": "Zone 26 is classified under flare hazards with thermal radiation risk."
+    },
+    {
+      "id": "b2",
+      "level": "BASIC",
+      "questionAr": "ما الإجراء الصحيح عند سماع إنذار الإخلاء العام في المحطة؟",
+      "questionEn": "What is the correct action when the general evacuation alarm sounds?",
+      "optionsAr": [
+        "إيقاف العمل بأمان والتوجه إلى أقرب نقطة تجمع عكس اتجاه الريح",
+        "الاستمرار بالعمل حتى انتهاء الوردية",
+        "استخدام المصعد أو القيادة بسرعة داخل الساحة",
+        "الاختباء قرب خزانات الوقود"
+      ],
+      "optionsEn": [
+        "Stop work safely and proceed upwind to the nearest muster point",
+        "Continue work until shift handover",
+        "Drive rapidly across the yard",
+        "Shelter beside fuel storage tanks"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "يجب إيقاف مصادر الاشتعال والعمل بأمان والتوجه إلى نقطة التجمع مراعياً اتجاه الرياح.",
+      "explanationEn": "Shut down ignition sources safely and muster upwind using windsocks."
+    },
+    {
+      "id": "b3",
+      "level": "BASIC",
+      "questionAr": "ماذا يشير الرمز E2 في مفتاح مخطط السلامة للمحطة؟",
+      "questionEn": "What does safety symbol E2 represent on the plant escape plan?",
+      "optionsAr": [
+        "نقطة تجمع الطوارئ (Muster Point)",
+        "طفاية حريق CO2",
+        "غرفة محولات كهربائية",
+        "صمام عزل يدوي"
+      ],
+      "optionsEn": [
+        "Emergency Muster Point",
+        "CO2 Fire Extinguisher",
+        "Electrical Substation",
+        "Manual Isolation Valve"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "الرمز E2 يمثل نقاط التجمع (10 نقاط في مفتاح المخطط) وF2 يمثل كم الرياح.",
+      "explanationEn": "E2 designates muster points while F2 designates windsocks."
+    },
+    {
+      "id": "b4",
+      "level": "BASIC",
+      "questionAr": "ما أقل عرض موصى به لمسارات الهروب الخارجية حسب ملاحظات مخطط السلامة؟",
+      "questionEn": "What is the minimum width noted for external escape routes on the safety plan?",
+      "optionsAr": [
+        "متر واحد على الأقل (1.0 m)",
+        "0.4 متر",
+        "0.6 متر",
+        "5 أمتار"
+      ],
+      "optionsEn": [
+        "At least 1.0 meter",
+        "0.4 meters",
+        "0.6 meters",
+        "5.0 meters"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تنص ملاحظات المخطط على أن عرض مسارات الهروب الخارجية متر واحد على الأقل وخالٍ من العوائق.",
+      "explanationEn": "Safety plan notes specify at least 1.0 m clear width for external escape routes."
+    },
+    {
+      "id": "b5",
+      "level": "BASIC",
+      "questionAr": "أين تقع المنطقة 6 المسؤولة عن خزانات ومضخات مياه الإطفاء؟",
+      "questionEn": "Which equipment is housed in Zone 6?",
+      "optionsAr": [
+        "خزانات مياه الإطفاء ومضخات الجوكي والكهرباء والديزل",
+        "حزم الشعلات العالية والمنخفضة",
+        "أحواض التبخير",
+        "مبنى البوابة الرئيسية فقط"
+      ],
+      "optionsEn": [
+        "Fire water tanks and jockey/electric/diesel pumps",
+        "HP/LP flare packages",
+        "Evaporation ponds",
+        "Main gate security only"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "المنطقة 6 تضم منظومة مياه الإطفاء الحيوية للمحطة ويجب التنسيق قبل إيقاف أي مضخة.",
+      "explanationEn": "Zone 6 holds critical fire water tanks and pumps."
+    },
+    {
+      "id": "b6",
+      "level": "BASIC",
+      "questionAr": "ما أول خطوة في تسلسل السيطرة على المخاطر (Hierarchy of Controls)؟",
+      "questionEn": "Which control sits at the top of the Hierarchy of Controls?",
+      "optionsAr": [
+        "إزالة الخطر (Elimination)",
+        "معدات الوقاية الشخصية (PPE)",
+        "وضع لافتة تحذيرية فقط",
+        "تقليل مدة الوردية فقط"
+      ],
+      "optionsEn": [
+        "Elimination of the hazard",
+        "Personal Protective Equipment (PPE)",
+        "Warning signage only",
+        "Shorter shifts only"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تبدأ الضوابط بالإزالة ثم الاستبدال ثم الهندسية ثم الإدارية، وتكون PPE خط الدفاع الأخير.",
+      "explanationEn": "Hierarchy prioritizes Elimination, Substitution, Engineering, Admin, and PPE last."
+    },
+    {
+      "id": "i1",
+      "level": "INTERMEDIATE",
+      "questionAr": "ما النطاق الآمن المقبول لنسبة الأكسجين (O2) قبل دخول فضاء محصور؟",
+      "questionEn": "What is the acceptable safe Oxygen (O2) range for confined space entry?",
+      "optionsAr": [
+        "19.5% إلى 23.5%",
+        "15.0% إلى 18.0%",
+        "10.0% إلى 28.0%",
+        "أعلى من 25.0%"
+      ],
+      "optionsEn": [
+        "19.5% to 23.5%",
+        "15.0% to 18.0%",
+        "10.0% to 28.0%",
+        "Above 25.0%"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "أقل من 19.5% يعني نقص أكسجين (خطر اختناق) وأعلى من 23.5% يزيد خطر الاشتعال السريع.",
+      "explanationEn": "Below 19.5% risks asphyxiation; above 23.5% creates oxygen-enriched fire hazard."
+    },
+    {
+      "id": "i2",
+      "level": "INTERMEDIATE",
+      "questionAr": "عند وصول قراءة الغازات القابلة للاشتعال (LEL) إلى 10% أو أكثر، ما الإجراء؟",
+      "questionEn": "If LEL gas reading reaches 10% or higher during hot work, what must happen?",
+      "optionsAr": [
+        "إيقاف العمل فوراً وإخلاء/تأمين الموقع واعتبار القراءة خطرة",
+        "الاستمرار مع ارتداء قفازات سميكة",
+        "فتح مصدر اشتعال لاختبار التسرب",
+        "تأجيل المراجعة لنهاية اليوم"
+      ],
+      "optionsEn": [
+        "Stop work immediately, treat as danger, and secure/evacuate",
+        "Continue while wearing heavier gloves",
+        "Use an ignition source to trace the leak",
+        "Review the reading at end of day"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "الحد الخطر في التطبيق لـ LEL هو 10% فأعلى (تحذير عند 5%). العمل الساخن يتطلب 0% LEL في الممارسة التشغيلية.",
+      "explanationEn": "Alert threshold triggers at 5% LEL and danger at 10% LEL."
+    },
+    {
+      "id": "i3",
+      "level": "INTERMEDIATE",
+      "questionAr": "ما المتطلب الأساسي قبل العمل على لوحات كهربائية في المحطة الفرعية (Zone 2 أو 8)؟",
+      "questionEn": "What is mandatory before working on energized electrical panels (Zone 2/8)?",
+      "optionsAr": [
+        "عزل وقفل ووسم (LOTO) والتحقق من انعدام الجهد",
+        "استخدام مفك عادي فقط",
+        "العمل أثناء هطول المطر دون تصريح",
+        "تجاوز مفتاح القفل لتسريع الصيانة"
+      ],
+      "optionsEn": [
+        "Lockout/Tagout (LOTO) isolation and zero-energy verification",
+        "Using standard uninsulated tools",
+        "Working in rain without a permit",
+        "Bypassing interlocks to save time"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تتطلب قائمة التحقق الكهربائية LOTO والتحقق من انعدام الجهد وأدوات معزولة وPPE مناسب.",
+      "explanationEn": "Electrical checklist mandates LOTO, zero-voltage testing, and insulated PPE."
+    },
+    {
+      "id": "i4",
+      "level": "INTERMEDIATE",
+      "questionAr": "ما التسلسل الصحيح لدورة حياة تصريح العمل (PTW Lifecycle)؟",
+      "questionEn": "What is the correct Permit-to-Work (PTW) lifecycle order?",
+      "optionsAr": [
+        "مسودة ← معتمد ← نشط ← مغلق",
+        "نشط ← مسودة ← مغلق ← معتمد",
+        "مغلق ← معتمد ← مسودة ← نشط",
+        "معتمد ← مغلق ← نشط ← مسودة"
+      ],
+      "optionsEn": [
+        "Draft → Approved → Active → Closed",
+        "Active → Draft → Closed → Approved",
+        "Closed → Approved → Draft → Active",
+        "Approved → Closed → Active → Draft"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "لا يبدأ أي عمل إلا بعد اعتماد التصريح واستكمال قائمة التحقق ثم تفعيله، وبعدها إغلاقه رسمياً.",
+      "explanationEn": "Permits must move sequentially from Draft to Approved, Active, and Closed."
+    },
+    {
+      "id": "i5",
+      "level": "INTERMEDIATE",
+      "questionAr": "متى يصبح نموذج تحليل المخاطر الوظيفي (JSA) بحاجة لإعادة مراجعة فورية؟",
+      "questionEn": "When must a signed Job Safety Analysis (JSA) be immediately reviewed?",
+      "optionsAr": [
+        "عند تغير نطاق العمل أو الطقس أو المعدات أو وقوع حادث وشيك",
+        "مرة كل خمس سنوات فقط",
+        "لا يحتاج مراجعة بعد التوقيع الأول",
+        "بعد انتهاء العقد بالكامل"
+      ],
+      "optionsEn": [
+        "When scope, weather, equipment changes or a near-miss occurs",
+        "Only once every five years",
+        "Never after initial signature",
+        "Only after project completion"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تغير ظروف الموقع أو ظهور تسرب أو إنذار يفرض إيقاف العمل ومراجعة JSA.",
+      "explanationEn": "Any change in scope, environment, leak, or near-miss requires stop-work and JSA review."
+    },
+    {
+      "id": "a1",
+      "level": "ADVANCED",
+      "questionAr": "ما الحالة التي تمثل تعارض SIMOPS حرجاً (CRITICAL) في المنطقة نفسها؟",
+      "questionEn": "Which combination represents a CRITICAL SIMOPS conflict in the same zone?",
+      "optionsAr": [
+        "عمل ساخن (Hot Work) بالتزامن مع دخول فضاء محصور أو داخل منطقة مشاعل",
+        "تنظيف مكتب إداري مع فحص بصري لمسار المشاة",
+        "تحديث سجل الورقيات أثناء اجتماع يومي",
+        "تصوير اللوحات الإرشادية في ساحة الاستراحة"
+      ],
+      "optionsEn": [
+        "Hot Work simultaneously with Confined Space entry or in Flare zone",
+        "Office cleaning alongside a walkway visual check",
+        "Updating paperwork during morning briefing",
+        "Photographing signage at the rest area"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تداخل مصادر الاشتعال مع أعمال الفضاء المحصور أو مناطق الغاز والمشاعل قد يؤدي إلى انفجار أو حريق كارثي.",
+      "explanationEn": "Ignition sources overlapping confined space or flare/hydrocarbon zones pose severe risk."
+    },
+    {
+      "id": "a2",
+      "level": "ADVANCED",
+      "questionAr": "عند بلوغ تركيز كبريتيد الهيدروجين (H2S) مستوى 10 ppm أو أعلى، ما التصنيف؟",
+      "questionEn": "How is an H2S reading of 10 ppm or higher classified?",
+      "optionsAr": [
+        "خطر (DANGER) — يتطلب إيقاف العمل وحماية تنفسية/إخلاء",
+        "آمن تماماً بدون أي إجراء",
+        "مناسب للاستمرار داخل حفر مغلقة",
+        "يتم تجاهله إذا كانت الرياح ضعيفة"
+      ],
+      "optionsEn": [
+        "DANGER — stop work, respiratory protection / evacuate",
+        "Completely safe with no action",
+        "Acceptable for unventilated trenches",
+        "Ignore if wind is light"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "يبدأ التحذير عند 5 ppm والخطر عند 10 ppm من غاز H2S السام وشديد الخطورة.",
+      "explanationEn": "H2S triggers warning at 5 ppm and danger at 10 ppm."
+    },
+    {
+      "id": "a3",
+      "level": "ADVANCED",
+      "questionAr": "إذا كانت الرياح تهب من الشمال الغربي (315°)، إلى أي اتجاه يتوقع انتشار غازات مشعل المنطقة 26؟",
+      "questionEn": "If wind blows FROM 315° (NW), toward which direction does the Zone 26 flare plume travel?",
+      "optionsAr": [
+        "الجنوب الشرقي (135°)",
+        "الشمال الغربي (315°)",
+        "الشمال الشرقي (45°)",
+        "لا يتأثر بالرياح مطلقاً"
+      ],
+      "optionsEn": [
+        "Southeast (135°)",
+        "Northwest (315°)",
+        "Northeast (45°)",
+        "Unaffected by wind"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "اتجاه انتشار الريح يكون معاكساً بمقدار 180° لاتجاه هبوبها، لذا 315° ← 135° (جنوب شرق).",
+      "explanationEn": "Downwind direction is opposite (+180°) the wind-from bearing: 315° blows toward 135°."
+    },
+    {
+      "id": "a4",
+      "level": "ADVANCED",
+      "questionAr": "لماذا يوصى بمراعاة الأعمال المتجاورة (Adjacency) في المنطقة 20 و17 و23 معاً؟",
+      "questionEn": "Why must SIMOPS check adjacent areas such as Zones 17, 20, and 23?",
+      "optionsAr": [
+        "لكونها متجاورة وهيدروكربونية كثيفة بمخاطر تسرب وامتداد حرارة متبادل",
+        "لأنها مناطق تخزين مكتبي فقط",
+        "لعدم وجود أي مضخات أو سخانات فيها",
+        "لأنها خارج حدود المحطة بالكامل"
+      ],
+      "optionsEn": [
+        "They are dense adjacent hydrocarbon areas with shared leak/heat risk",
+        "They are office storage areas only",
+        "They contain zero pumps or heaters",
+        "They lie completely outside the plant fence"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تضم المناطق 17 و20 و23 قطارات معالجة النفط والزيت الساخن والسخانات والكيماويات مما يجعل التفاعل المتبادل حرجاً.",
+      "explanationEn": "Zones 17, 20, and 23 house oil trains, hot oil systems, heaters, and chemical units."
+    },
+    {
+      "id": "a5",
+      "level": "ADVANCED",
+      "questionAr": "ما الإجراء الإضافي عند التخطيط لإيقاف مضخة مياه إطفاء في المنطقة 6 للصيانة؟",
+      "questionEn": "What special coordination is required before taking a Zone 6 fire water pump offline?",
+      "optionsAr": [
+        "إبلاغ والتنسيق المسبق مع التشغيل والإطفاء وتأمين البديل قبل العزل",
+        "إغلاق المحبس الرئيسي دون إخبار أحد",
+        "انتظار حدوث طارئ أولاً",
+        "إزالة لوحة التحذير عن الخزان"
+      ],
+      "optionsEn": [
+        "Pre-coordinate with Operations and Fire Brigade with standby coverage",
+        "Close the main valve silently",
+        "Wait until an emergency occurs",
+        "Remove tank warning signs"
+      ],
+      "correctIndex": 0,
+      "explanationAr": "تعطيل منظومة مكافحة الحريق بدون خطة بديلة وموافقة التشغيل والإطفاء يرفع خطر الطوارئ بشدة.",
+      "explanationEn": "Impairing firewater requires formal Operations/Fire Brigade coordination and backup coverage."
+    }
+  ]
+}

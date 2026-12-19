@@ -4,11 +4,14 @@
     const {
       dataset, mapImage, viewX, viewY, viewScale,
       selectedZoneId, selectedEqIndex, activeModels3d,
-      calibrationPoints, pendingCalWorld, trackPoints, gpsFix, compassHeading
+      calibrationPoints, pendingCalWorld, trackPoints, gpsFix, compassHeading,
+      windOverlayEnabled = true, windFromDeg = 315
     } = state;
 
     ctx.fillStyle = '#EAE6DC';
     ctx.fillRect(0, 0, width, height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     ctx.save();
     ctx.translate(width / 2, height / 2);
@@ -121,9 +124,77 @@
       ctx.stroke();
     }
 
+    // 6b. Wind direction plume cone from Zone 26 Flare (Item 28)
+    if (windOverlayEnabled && PlantMath.FLARE_ZONE_26_WX != null) {
+      const fx = PlantMath.FLARE_ZONE_26_WX;
+      const fy = PlantMath.FLARE_ZONE_26_WY;
+      const ppmW = state.transform ? Math.hypot(state.transform.p, state.transform.q) : PlantMath.DEFAULT_WORLD_UNITS_PER_METER;
+      const coneR = 260 * ppmW;
+      const blowToRad = (((windFromDeg + 180) % 360) * Math.PI) / 180;
+      let ang;
+      if (state.transform) {
+        const dx = state.transform.p * Math.sin(blowToRad) + state.transform.q * Math.cos(blowToRad);
+        const dy = state.transform.q * Math.sin(blowToRad) - state.transform.p * Math.cos(blowToRad);
+        ang = Math.atan2(dy, dx);
+      } else {
+        ang = Math.atan2(-Math.cos(blowToRad), Math.sin(blowToRad));
+      }
+      const half = (32 * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.arc(fx, fy, coneR, ang - half, ang + half);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(234, 88, 12, 0.72)';
+      ctx.lineWidth = 2 / viewScale;
+      ctx.stroke();
+
+      const ax = fx + Math.min(coneR, 140) * Math.cos(ang);
+      const ay = fy + Math.min(coneR, 140) * Math.sin(ang);
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(ax, ay);
+      ctx.strokeStyle = '#9A3412';
+      ctx.lineWidth = 2.6 / viewScale;
+      ctx.stroke();
+      ctx.font = `700 ${11 / viewScale}px "Cairo", sans-serif`;
+      ctx.fillStyle = '#9A3412';
+      ctx.fillText(`رياح من ${Math.round(windFromDeg)}°`, ax, ay - 10 / viewScale);
+    }
+
+    // 6c. Schematic Muster Points (E2) (Item 27)
+    if (Array.isArray(PlantMath.SCHEMATIC_MUSTER_POINTS)) {
+      for (const mp of PlantMath.SCHEMATIC_MUSTER_POINTS) {
+        const r = 11 / viewScale;
+        ctx.beginPath();
+        ctx.arc(mp.wx, mp.wy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#15803D';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2 / viewScale;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${9 / viewScale}px "JetBrains Mono", sans-serif`;
+        ctx.fillText('E2', mp.wx, mp.wy + r * 0.08);
+      }
+    }
+
     // 7. Live GPS marker (only inside plant bounds)
     if (gpsFix && gpsFix.wx != null && gpsFix.wy != null && PlantMath.isInsidePlantBounds(gpsFix.wx, gpsFix.wy)) {
       const { wx, wy, acc } = gpsFix;
+      if (PlantMath.nearestMusterPoint) {
+        const muster = PlantMath.nearestMusterPoint(wx, wy, state.transform);
+        ctx.save();
+        ctx.setLineDash([10 / viewScale, 8 / viewScale]);
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(muster.point.wx, muster.point.wy);
+        ctx.strokeStyle = 'rgba(21, 128, 61, 0.85)';
+        ctx.lineWidth = 2.5 / viewScale;
+        ctx.stroke();
+        ctx.restore();
+      }
       if (state.transform) {
         const ppm = Math.hypot(state.transform.p, state.transform.q);
         const accR = Math.min(acc * ppm, 320);
